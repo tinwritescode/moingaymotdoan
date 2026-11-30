@@ -1,51 +1,49 @@
+import { For } from "solid-js";
 import { contactHref, ebookHref, installHref, privacyHref, REPO_URL, termsHref } from "../../lib/i18n";
 import { LanguageSwitcher } from "./language-switcher";
 import { useLocale } from "./locale-context";
 
-/** Quiet footer shared across all pages: Scripture source, site links, language switch + translation invite, and GitHub link. */
+const ROW_LINK = "inline-flex min-h-11 items-center transition-colors hover:text-accent";
+
+/** Quiet footer shared across all pages: site links in one row, language switch + translation invite, then the Scripture source and GitHub as a small credit. */
 export function SiteFooter() {
   const { locale, t } = useLocale();
+  const links = () => [
+    { href: ebookHref(locale()), label: t().footer.downloadEbook },
+    { href: installHref(locale()), label: t().footer.install },
+    { href: contactHref(locale()), label: t().footer.contact },
+    { href: privacyHref(locale()), label: t().footer.privacy },
+    { href: termsHref(locale()), label: t().footer.terms },
+  ];
   return (
     <footer class="kt-footer border-t border-rule pb-24">
-      <div class="mx-auto max-w-[40rem] space-y-2 px-5 py-5 text-center font-sans text-xs text-muted">
-        <p>
-          {t().footer.scripturePrefix}{" "}
-          <a href={t().bibleSourceUrl} class="underline hover:text-accent">
-            {t().footer.sourceWord}
-          </a>
-          {" · "}
-          <a href={ebookHref(locale())} class="underline hover:text-accent">
-            {t().footer.downloadEbook}
-          </a>
-          {" · "}
-          <a href={privacyHref(locale())} class="underline hover:text-accent">
-            {t().footer.privacy}
-          </a>
-          {" · "}
-          <a href={termsHref(locale())} class="underline hover:text-accent">
-            {t().footer.terms}
-          </a>
-          {" · "}
-          <a href={contactHref(locale())} class="underline hover:text-accent">
-            {t().footer.contact}
-          </a>
-          {" · "}
-          <a href={installHref(locale())} class="underline hover:text-accent">
-            {t().footer.install}
-          </a>
-        </p>
-        <p class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+      <div class="mx-auto max-w-[40rem] px-5 pt-5 pb-6 text-center font-sans text-xs text-muted">
+        <div class="flex flex-wrap justify-center gap-x-5 text-[13px] text-ink">
+          <For each={links()}>
+            {(link) => (
+              <a href={link.href} class={ROW_LINK}>
+                {link.label}
+              </a>
+            )}
+          </For>
+        </div>
+        <div class="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
           <LanguageSwitcher />
-          <span aria-hidden="true">·</span>
-          <a href={t().footer.contributeLanguageUrl} class="underline hover:text-accent">
+          <a href={t().footer.contributeLanguageUrl} class={ROW_LINK}>
             {t().footer.contributeLanguage}
           </a>
-        </p>
-        <p>
+        </div>
+        <p class="mx-auto mt-3 max-w-[34rem] text-[11px] leading-relaxed">
+          {t().footer.scripturePrefix}{" "}
+          <a href={t().bibleSourceUrl} class="underline underline-offset-2 hover:text-accent">
+            {t().footer.sourceWord}
+          </a>
+          .<br />
           {t().footer.openSourcePrefix}{" "}
-          <a href={REPO_URL} class="underline hover:text-accent">
+          <a href={REPO_URL} class="underline underline-offset-2 hover:text-accent">
             {t().footer.openSourceLink}
           </a>
+          .
         </p>
       </div>
     </footer>
