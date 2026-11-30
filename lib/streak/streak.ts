@@ -28,10 +28,18 @@ export function addDays(date: string, n: number): string {
   return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
 }
 
+/** `month` (YYYY-MM) moved by `n` months. */
+export function addMonths(month: string, n: number): string {
+  const [y, m] = month.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7);
+}
+
+/** Days since Monday: 0 for Monday, 6 for Sunday. */
+const weekdayOf = (date: string) => (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
+
 /** Monday of the week holding `date`. */
 export function mondayOf(date: string): string {
-  const day = new Date(`${date}T00:00:00Z`).getUTCDay(); // 0 = Sunday
-  return addDays(date, -((day + 6) % 7));
+  return addDays(date, -weekdayOf(date));
 }
 
 /** Date → different đoạn read; mood guides do not count. */
@@ -104,6 +112,23 @@ export function weekStrip(s: StreakInput): { date: string; mark: DayMark }[] {
     const date = addDays(monday, i);
     return { date, mark: markOf(s, date) };
   });
+}
+
+export type CalendarDay = { date: string; mark: DayMark; reads: number };
+
+/** Every day of `month` (YYYY-MM) with its mark and đoạn read; `lead` blanks put each day under its weekday, Monday first. */
+export function monthGrid(s: StreakInput, month: string): { lead: number; days: CalendarDay[] } {
+  const days: CalendarDay[] = [];
+  for (let date = `${month}-01`; date.startsWith(month); date = addDays(date, 1)) {
+    days.push({ date, mark: markOf(s, date), reads: reads(s, date) });
+  }
+  return { lead: weekdayOf(`${month}-01`), days };
+}
+
+/** The month (YYYY-MM) of the first đoạn read, or this month for a new reader. */
+export function firstMonth(s: StreakInput): string {
+  const first = [...s.readDays.keys()].sort()[0] ?? s.today;
+  return (first < s.today ? first : s.today).slice(0, 7);
 }
 
 function markOf(s: StreakInput, date: string): DayMark {
