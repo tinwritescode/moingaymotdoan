@@ -86,4 +86,13 @@ describe("<StreakCard />", () => {
     view.getByRole("button", { name: "29/10: chưa đọc" });
     expect(view.getByRole("button", { name: "Tháng trước" }).hasAttribute("disabled")).toBe(true);
   });
+
+  test("the calendar opens on the view the reader chose last time", async () => {
+    const first = renderStreakAt(`${TODAY}T10:00:00`, historyOf(TODAY, 3, 0), card);
+    (await first.findByRole("button", { name: "Tháng" })).click();
+    flush();
+    first.unmount();
+    const again = renderStreakAt(`${TODAY}T10:00:00`, historyOf(TODAY, 3, 0), card);
+    await again.findByText("Tháng 11, 2026");
+  });
 });

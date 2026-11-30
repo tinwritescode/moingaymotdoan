@@ -8,6 +8,7 @@ import { chapterHref } from "../router";
 import { ariaState } from "./aria";
 import { Flame, type FlameMode } from "./flame";
 import { useLocale } from "./locale-context";
+import { readStorage, writeStorage } from "./preferences-context";
 import { ReminderControls } from "./reminder-controls";
 import { ShareStreak } from "./share-streak";
 import { useStreak } from "./streak-context";
@@ -100,11 +101,19 @@ export function StreakCard(props: ParentProps<{ next: NextChapter | null }>) {
 }
 
 const VIEWS = ["week", "month"] as const;
+const CALENDAR_VIEW_STORAGE_KEY = "kt:calendar-view:v1";
 
 /** This week's marks, or a whole month with the đoạn read each day. */
 function ReadingCalendar() {
   const { t } = useLocale();
-  const [view, setView] = createSignal<(typeof VIEWS)[number]>("week");
+  // The card renders only on the client (after the streak is ready), so storage can be read up front.
+  const [view, setView] = createSignal<(typeof VIEWS)[number]>(
+    readStorage(CALENDAR_VIEW_STORAGE_KEY) === "month" ? "month" : "week",
+  );
+  const choose = (v: (typeof VIEWS)[number]) => {
+    setView(v);
+    writeStorage(CALENDAR_VIEW_STORAGE_KEY, v);
+  };
   return (
     <div class="mt-4">
       <div
@@ -117,7 +126,7 @@ function ReadingCalendar() {
             <button
               type="button"
               aria-pressed={ariaState(view() === v)}
-              onClick={() => setView(v)}
+              onClick={() => choose(v)}
               class="inline-flex min-h-8 cursor-pointer items-center justify-center rounded-full px-3 text-muted transition-colors hover:text-ink aria-pressed:bg-accent aria-pressed:font-medium aria-pressed:text-paper"
             >
               {t().streak.views[v]}
