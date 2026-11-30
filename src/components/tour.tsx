@@ -160,6 +160,8 @@ export function ChapterTour() {
     setTour(null);
     // Drop ?tour so a reload does not start it again.
     window.history.replaceState(window.history.state, "", window.location.pathname + window.location.hash);
+    // The last step lights up the pager at the bottom; reading starts at the top.
+    window.scrollTo({ top: 0 });
   };
 
   onSettled(() => {

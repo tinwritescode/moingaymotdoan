@@ -2,7 +2,7 @@ import { captureArtifact } from "@solidjs/diagnostics";
 import { cleanup, fireEvent, render } from "@solidjs/testing-library";
 import { createRouter } from "@solidjs/router";
 import { createMemo, flush, Loading, Show } from "solid-js";
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { createHistoryEngine } from "../../lib/history/engine";
 import { createMemoryLocalHistoryStore } from "../../lib/history/memory-adapters";
 import { TOUR_STORAGE_KEY } from "../lib/tour";
@@ -13,6 +13,7 @@ import { expectNoSolidWarnings } from "./diagnostics-fixtures";
 beforeEach(() => {
   localStorage.clear();
   Element.prototype.scrollIntoView = () => {};
+  window.scrollTo = vi.fn();
 });
 
 afterEach(() => {
@@ -109,6 +110,8 @@ describe("<ChapterTour />", () => {
         expect(queryByRole("dialog")).toBeNull();
         expect(window.location.search).toBe("");
         expect(localStorage.getItem(TOUR_STORAGE_KEY)).toBe("done");
+        // The last step lights up the pager at the bottom; reading starts back at the top.
+        expect(window.scrollTo).toHaveBeenCalledWith({ top: 0 });
       },
       { scenario: "chapter-tour" },
     );
