@@ -14,6 +14,8 @@ import { localDateKey } from "../../lib/history/types";
 import { DEFAULT_REMIND_HOUR, EMPTY_MARKS, isDateKey, isRemindHour, mergeMarks, type StreakMarks } from "../../lib/streak/marks";
 import {
   computeStreak,
+  firstMonth,
+  monthGrid,
   readDaysFromLogs,
   weekStrip,
   type DayMark,
@@ -48,6 +50,10 @@ export type StreakContextValue = {
   ready: Accessor<boolean>;
   state: Accessor<StreakState>;
   week: Accessor<{ date: string; mark: DayMark }[]>;
+  /** Any month (YYYY-MM) laid out for the calendar; reactive where it is called. */
+  month: (month: string) => ReturnType<typeof monthGrid>;
+  /** The month of the first đoạn read: the calendar goes back no further. */
+  firstMonth: Accessor<string>;
   /** Today not read, a streak to lose, and past the reminder hour. */
   atRisk: Accessor<boolean>;
   now: Accessor<Date>;
@@ -63,6 +69,8 @@ const StreakContext = createContext<StreakContextValue>({
   ready: () => false,
   state: () => ({ kind: "today", days: 0, record: 0 }),
   week: () => [],
+  month: () => ({ lead: 0, days: [] }),
+  firstMonth: () => localDateKey(new Date()).slice(0, 7),
   atRisk: () => false,
   now: () => new Date(),
   remindHour: () => DEFAULT_REMIND_HOUR,
@@ -167,6 +175,8 @@ export function StreakProvider(props: ParentProps<{ remoteFor?: (userId: string)
     ready: () => loaded() && history.hydrated(),
     state,
     week,
+    month: (m) => monthGrid(input(), m),
+    firstMonth: () => firstMonth(input()),
     atRisk,
     now,
     remindHour: () => marks().remindHour,

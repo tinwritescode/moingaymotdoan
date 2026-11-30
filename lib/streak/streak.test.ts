@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ReadingLog } from "../history/types";
-import { addDays, computeStreak, readDaysFromLogs, weekStrip, type StreakInput } from "./streak";
+import { addDays, addMonths, computeStreak, firstMonth, monthGrid, readDaysFromLogs, weekStrip, type StreakInput } from "./streak";
 
 const TODAY = "2026-11-29"; // Sunday
 
@@ -123,6 +123,54 @@ describe("weekStrip", () => {
     ]);
     const marks = weekStrip({ readDays, restDays: new Set(), restartedOn: null, today: "2026-11-27" }).map((d) => d.mark);
     expect(marks).toEqual(["read", "rekindled", "read", "missed", "today", "future", "future"]);
+  });
+});
+
+describe("monthGrid", () => {
+  it("lays out a month from Monday with each day's mark and đoạn count", () => {
+    // November 2026 starts on a Sunday: six blanks lead it.
+    const readDays = new Map([
+      ["2026-11-02", 3],
+      ["2026-10-31", 1],
+    ]);
+    const grid = monthGrid({ readDays, restDays: new Set(["2026-11-03"]), restartedOn: null, today: "2026-11-05" }, "2026-11");
+    expect(grid.lead).toBe(6);
+    expect(grid.days).toHaveLength(30);
+    expect(grid.days.slice(0, 6)).toEqual([
+      { date: "2026-11-01", mark: "rekindled", reads: 0 },
+      { date: "2026-11-02", mark: "read", reads: 3 },
+      { date: "2026-11-03", mark: "rest", reads: 0 },
+      { date: "2026-11-04", mark: "missed", reads: 0 },
+      { date: "2026-11-05", mark: "today", reads: 0 },
+      { date: "2026-11-06", mark: "future", reads: 0 },
+    ]);
+  });
+
+  it("starts a Monday month in the first column", () => {
+    const grid = monthGrid({ readDays: new Map(), restDays: new Set(), restartedOn: null, today: TODAY }, "2026-06");
+    expect(grid.lead).toBe(0);
+    expect(grid.days.at(-1)?.date).toBe("2026-06-30");
+  });
+});
+
+describe("firstMonth", () => {
+  it("is the month of the first đoạn read", () => {
+    const readDays = new Map([
+      ["2026-10-02", 1],
+      ["2026-09-14", 2],
+    ]);
+    expect(firstMonth({ readDays, restDays: new Set(), restartedOn: null, today: TODAY })).toBe("2026-09");
+  });
+
+  it("is this month for a new reader", () => {
+    expect(firstMonth({ readDays: new Map(), restDays: new Set(), restartedOn: null, today: TODAY })).toBe("2026-11");
+  });
+});
+
+describe("addMonths", () => {
+  it("steps across a year", () => {
+    expect(addMonths("2026-12", 1)).toBe("2027-01");
+    expect(addMonths("2026-01", -1)).toBe("2025-12");
   });
 });
 

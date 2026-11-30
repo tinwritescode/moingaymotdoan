@@ -1,9 +1,11 @@
 import type { JSX } from "@solidjs/web";
-import { createMemo, For, Match, type ParentProps, Show, Switch } from "solid-js";
+import { createMemo, createSignal, For, Match, type ParentProps, Show, Switch } from "solid-js";
 import { bookFromAnySlug } from "../../lib/content/books";
+import { localDateKey } from "../../lib/history/types";
 import { flameFor, isMilestone, nextMilestone } from "../../lib/streak/flames";
-import type { StreakState } from "../../lib/streak/streak";
+import { addMonths, type CalendarDay, type StreakState } from "../../lib/streak/streak";
 import { chapterHref } from "../router";
+import { ariaState } from "./aria";
 import { Flame, type FlameMode } from "./flame";
 import { useLocale } from "./locale-context";
 import { ReminderControls } from "./reminder-controls";
@@ -65,7 +67,7 @@ export function StreakCard(props: ParentProps<{ next: NextChapter | null }>) {
 
         {props.children}
 
-        <WeekStrip />
+        <ReadingCalendar />
 
         <Switch>
           <Match when={rescue()}>{(s) => <Rescue state={s()} next={props.next} />}</Match>
@@ -97,11 +99,122 @@ export function StreakCard(props: ParentProps<{ next: NextChapter | null }>) {
   );
 }
 
+const VIEWS = ["week", "month"] as const;
+
+/** This week's marks, or a whole month with the đoạn read each day. */
+function ReadingCalendar() {
+  const { t } = useLocale();
+  const [view, setView] = createSignal<(typeof VIEWS)[number]>("week");
+  return (
+    <div class="mt-4">
+      <div
+        role="group"
+        aria-label={t().streak.views.label}
+        class="ml-auto grid w-fit grid-cols-2 gap-1 rounded-full border border-rule bg-paper/70 p-1 text-xs"
+      >
+        <For each={VIEWS}>
+          {(v) => (
+            <button
+              type="button"
+              aria-pressed={ariaState(view() === v)}
+              onClick={() => setView(v)}
+              class="inline-flex min-h-8 cursor-pointer items-center justify-center rounded-full px-3 text-muted transition-colors hover:text-ink aria-pressed:bg-accent aria-pressed:font-medium aria-pressed:text-paper"
+            >
+              {t().streak.views[v]}
+            </button>
+          )}
+        </For>
+      </div>
+      <Show when={view() === "month"} fallback={<WeekStrip />}>
+        <MonthView />
+      </Show>
+    </div>
+  );
+}
+
+const dayOf = (d: CalendarDay) => Number(d.date.slice(8));
+
+/** One month at a time, from the month of the first đoạn to this one; each read day shaded by its đoạn count. */
+function MonthView() {
+  const streak = useStreak();
+  const { t } = useLocale();
+  const today = () => localDateKey(streak.now());
+  const [shown, setShown] = createSignal<string | null>(null);
+  const [picked, setPicked] = createSignal<string | null>(null);
+  const month = () => shown() ?? today().slice(0, 7);
+  const grid = createMemo(() => streak.month(month()));
+  const detail = (d: CalendarDay) =>
+    t().streak.dayDetail(dayOf(d), Number(d.date.slice(5, 7)), d.reads > 0 ? t().home.chaptersCount(d.reads) : t().streak.marks[d.mark]);
+  const pickedDay = () => grid().days.find((d) => d.date === (picked() ?? today()));
+  const go = (n: number) => {
+    setShown(addMonths(month(), n));
+    setPicked(null);
+  };
+  const nav =
+    "grid h-11 w-11 cursor-pointer place-items-center rounded-full text-xl text-ink transition-colors hover:bg-side disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent";
+
+  return (
+    <div class="mt-2">
+      <div class="flex items-center justify-between">
+        <button type="button" aria-label={t().streak.prevMonth} disabled={month() <= streak.firstMonth()} onClick={() => go(-1)} class={nav}>
+          <span aria-hidden="true">‹</span>
+        </button>
+        <p class="text-sm font-semibold text-ink">{t().streak.monthTitle(Number(month().slice(5)), Number(month().slice(0, 4)))}</p>
+        <button type="button" aria-label={t().streak.nextMonth} disabled={month() >= today().slice(0, 7)} onClick={() => go(1)} class={nav}>
+          <span aria-hidden="true">›</span>
+        </button>
+      </div>
+      <div class="mt-1 grid grid-cols-7 gap-1 text-center text-xs">
+        <For each={t().streak.weekdays}>
+          {(w) => (
+            <span aria-hidden="true" class="pb-1 text-[11px] text-muted">
+              {w}
+            </span>
+          )}
+        </For>
+        <For each={grid().days}>
+          {(d, i) => (
+            <button
+              type="button"
+              aria-label={detail(d)}
+              aria-pressed={ariaState(d.date === pickedDay()?.date)}
+              onClick={() => setPicked(d.date)}
+              style={{ "grid-column-start": i() === 0 ? grid().lead + 1 : undefined }}
+              class={[
+                "grid aspect-square cursor-pointer place-items-center rounded-xl tabular-nums transition-colors aria-pressed:outline-2 aria-pressed:outline-offset-1 aria-pressed:outline-ink",
+                d.reads === 1 && "bg-accent/35 text-ink",
+                d.reads === 2 && "bg-accent/65 text-ink",
+                d.reads >= 3 && "bg-accent font-semibold text-paper",
+                (d.mark === "rest" || d.mark === "rekindled") && "text-ink ring-1 ring-accent/60 ring-inset",
+                d.mark === "missed" && "text-muted",
+                d.mark === "today" && "border-2 border-dashed border-accent text-ink",
+                d.mark === "future" && "text-muted/50",
+              ]}
+            >
+              {dayOf(d)}
+            </button>
+          )}
+        </For>
+      </div>
+      <div class="mt-3 flex items-center justify-between gap-3 text-xs">
+        <p role="status" class="text-ink">
+          <Show when={pickedDay()}>{(d) => <>{detail(d())}</>}</Show>
+        </p>
+        <p aria-hidden="true" class="flex shrink-0 items-center gap-2 text-muted">
+          <span class="h-3 w-3 rounded bg-accent/35" />1
+          <span class="h-3 w-3 rounded bg-accent/65" />2
+          <span class="h-3 w-3 rounded bg-accent" />3+
+        </p>
+      </div>
+    </div>
+  );
+}
+
 function WeekStrip() {
   const streak = useStreak();
   const { t } = useLocale();
   return (
-    <ol class="mt-4 grid grid-cols-7 gap-1 text-center text-[11px] text-muted">
+    <ol class="mt-3 grid grid-cols-7 gap-1 text-center text-[11px] text-muted">
       <For each={streak.week()}>
         {(d, i) => (
           <li class="flex flex-col items-center gap-1" title={t().streak.marks[d.mark]}>
