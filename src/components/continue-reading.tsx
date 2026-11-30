@@ -102,6 +102,21 @@ export function ContinueReading(props: { toc: TocBook[] }) {
     return latest ? findNextChapter(props.toc, latest.bookSlug, latest.chapter, locale()) : null;
   });
 
+  // The card's two links, the primary first: once the last chapter is read through, the next chapter leads.
+  const actions = createMemo(() => {
+    const latest = latestChapter();
+    if (!latest) return null;
+    const again = {
+      href: latestDisplay()?.href ?? chapterHref({ slug: latest.bookSlug ?? "", number: latest.chapter ?? 1, locale: locale() }),
+      label: latest.completed ? t().continueReading.readAgain : t().continueReading.continueBtn,
+      title: undefined,
+    };
+    const next = nextChapter();
+    if (!next) return { primary: again, secondary: null };
+    if (latest.completed) return { primary: { ...next, label: t().streak.readNext(next.label) }, secondary: again };
+    return { primary: again, secondary: { ...next, label: t().continueReading.nextChapter(next.label) } };
+  });
+
   const bookPercent = createMemo(() => {
     const latest = latestChapter();
     const display = latestDisplay();
@@ -137,48 +152,50 @@ export function ContinueReading(props: { toc: TocBook[] }) {
     <Show when={hydrated() && latestChapter()} fallback={<Show when={!settled()}>{<ContinueSkeleton />}</Show>}>
       {(latest) => (
         <div ref={card} class="animate-fade-in space-y-2.5 motion-reduce:animate-none">
-          <StreakCard next={nextChapter()} />
-          <section
-            aria-labelledby="xem-tiep-heading"
-            class="grid grid-cols-[4.5rem_1fr] items-center gap-4 rounded-3xl border border-rule bg-card p-5"
-          >
-            <div class="relative h-[4.5rem] w-[4.5rem]">
-              <ProgressRing radius={30} percent={bookPercent()} />
-              <span class="absolute inset-0 grid place-items-center font-sans text-sm font-medium text-ink">
-                {bookPercent()}%
-              </span>
-            </div>
+          <StreakCard next={nextChapter()}>
+            <section
+              aria-labelledby="xem-tiep-heading"
+              class="mt-4 grid grid-cols-[4.5rem_1fr] items-center gap-4 rounded-2xl border border-rule p-4"
+            >
+              <div class="relative h-[4.5rem] w-[4.5rem]">
+                <ProgressRing radius={30} percent={bookPercent()} />
+                <span class="absolute inset-0 grid place-items-center font-sans text-sm font-medium text-ink">
+                  {bookPercent()}%
+                </span>
+              </div>
 
-            <div class="min-w-0">
-              <p id="xem-tiep-heading" class="font-sans text-xs font-medium text-accent">
-                {t().continueReading.heading(formatDateTime(latest().lastReadAt, locale()))}
-              </p>
-              <h2 class="mt-0.5 truncate font-display text-xl font-normal text-ink sm:text-[1.35rem]">
-                {latestDisplay()?.subtitle ?? latest().subtitle}
-              </h2>
-              <p class="truncate text-sm text-muted">{latestDisplay()?.title ?? latest().title}</p>
-            </div>
+              <div class="min-w-0">
+                <p id="xem-tiep-heading" class="font-sans text-xs font-medium text-accent">
+                  {t().continueReading.heading(formatDateTime(latest().lastReadAt, locale()))}
+                </p>
+                <h2 class="mt-0.5 truncate font-display text-xl font-normal text-ink sm:text-[1.35rem]">
+                  {latestDisplay()?.subtitle ?? latest().subtitle}
+                </h2>
+                <p class="truncate font-serif text-sm text-muted">{latestDisplay()?.title ?? latest().title}</p>
+              </div>
 
-            <div class="col-span-full flex flex-wrap items-center gap-2 font-sans text-sm">
-              <a
-                href={latestDisplay()?.href ?? chapterHref({ slug: latest().bookSlug ?? "", number: latest().chapter ?? 1, locale: locale() })}
-                class="inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-5 font-medium text-paper transition-opacity hover:opacity-90"
-              >
-                {latest().completed ? t().continueReading.readAgain : t().continueReading.continueBtn}
-              </a>
-              <Show when={nextChapter()}>
-                {(next) => (
-                  <a
-                    href={next().href}
-                    title={next().title}
-                    class="inline-flex min-h-11 items-center rounded-full bg-side px-4 font-normal text-accent transition-colors hover:bg-accent hover:text-paper"
-                  >
-                    {t().continueReading.nextChapter(next().label)}
-                  </a>
-                )}
-              </Show>
-            </div>
-          </section>
+              <div class="col-span-full flex flex-wrap items-center gap-2 font-sans text-sm">
+                <a
+                  href={actions()?.primary.href}
+                  title={actions()?.primary.title}
+                  class="inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-5 font-medium text-paper transition-opacity hover:opacity-90"
+                >
+                  {actions()?.primary.label}
+                </a>
+                <Show when={actions()?.secondary}>
+                  {(link) => (
+                    <a
+                      href={link().href}
+                      title={link().title}
+                      class="inline-flex min-h-11 items-center rounded-full bg-side px-4 font-normal text-accent transition-colors hover:bg-accent hover:text-paper"
+                    >
+                      {link().label}
+                    </a>
+                  )}
+                </Show>
+              </div>
+            </section>
+          </StreakCard>
 
           <section aria-label={t().continueReading.statsAriaLabel} class="grid grid-cols-3 gap-2 font-sans">
             <a
@@ -230,22 +247,24 @@ function ContinueSkeleton() {
   const { t } = useLocale();
   return (
     <Skeleton label={t().history.loadingLabel} class="kt-continue-skeleton grid">
-      <div class="grid h-full grid-rows-[1fr_auto_auto] gap-2.5">
-        <div class="flex items-start gap-4 rounded-3xl border border-rule bg-card p-5">
-          <Bone class="h-20 w-20 shrink-0" />
-          <div class="flex-1 space-y-2 pt-3">
-            <Bone class="h-7 w-24" />
-            <Bone class="h-3 w-20" />
+      <div class="grid h-full grid-rows-[1fr_auto] gap-2.5">
+        <div class="rounded-3xl border border-rule bg-card p-5">
+          <div class="flex items-start gap-4">
+            <Bone class="h-20 w-20 shrink-0" />
+            <div class="flex-1 space-y-2 pt-3">
+              <Bone class="h-7 w-24" />
+              <Bone class="h-3 w-20" />
+            </div>
           </div>
-        </div>
-        <div class="grid grid-cols-[4.5rem_1fr] items-center gap-4 rounded-3xl border border-rule bg-card p-5">
-          <Bone class="h-[4.5rem] w-[4.5rem]" />
-          <div class="space-y-2">
-            <Bone class="h-3 w-40" />
-            <Bone class="h-5 w-28" />
-            <Bone class="h-3 w-32" />
+          <div class="mt-4 grid grid-cols-[4.5rem_1fr] items-center gap-4 rounded-2xl border border-rule p-4">
+            <Bone class="h-[4.5rem] w-[4.5rem]" />
+            <div class="space-y-2">
+              <Bone class="h-3 w-40" />
+              <Bone class="h-5 w-28" />
+              <Bone class="h-3 w-32" />
+            </div>
+            <Bone class="col-span-full h-11 w-44" />
           </div>
-          <Bone class="col-span-full h-11 w-44" />
         </div>
         <div class="grid grid-cols-3 gap-2">
           <Bone class="h-[5.75rem] rounded-2xl" />

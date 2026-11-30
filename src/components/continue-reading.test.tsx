@@ -1,11 +1,14 @@
-import { render } from "@solidjs/testing-library";
+import { render, within } from "@solidjs/testing-library";
 import { flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { createAuthSession } from "../../lib/auth/session";
+import type { TocBook } from "../../lib/content";
+import { bookFromAnySlug } from "../../lib/content/books";
 import { createHistoryEngine } from "../../lib/history/engine";
 import { createMemoryLocalHistoryStore } from "../../lib/history/memory-adapters";
 import { EMPTY_HISTORY, type HistorySnapshot } from "../../lib/history/types";
 import { CONTINUE_HEIGHT_STORAGE_KEY } from "../lib/preferences";
+import { chapterHref } from "../router";
 import { AuthProvider } from "./auth-context";
 import { ContinueReading } from "./continue-reading";
 import { HistoryProvider } from "./history-context";
@@ -35,7 +38,7 @@ const READ_GENESIS_1: HistorySnapshot = {
 };
 
 /** A guest (auth not configured), so the history in local storage is the whole history. */
-async function renderAsGuest(history: HistorySnapshot) {
+async function renderAsGuest(history: HistorySnapshot, toc: TocBook[] = []) {
   const session = createAuthSession({
     configured: false,
     init: async () => null,
@@ -49,7 +52,7 @@ async function renderAsGuest(history: HistorySnapshot) {
     <AuthProvider session={session}>
       <HistoryProvider engine={engine}>
         <StreakProvider>
-          <ContinueReading toc={[]} />
+          <ContinueReading toc={toc} />
         </StreakProvider>
       </HistoryProvider>
     </AuthProvider>
@@ -98,9 +101,22 @@ describe("<ContinueReading /> remembers its height for the next load", () => {
     expect(localStorage.getItem(CONTINUE_HEIGHT_STORAGE_KEY)).toBe("419");
   });
 
-  test("the streak card leads the card", async () => {
+  test("the chapter to continue sits inside the streak card, so the read button is on the first screen", async () => {
     const view = await renderAsGuest(READ_GENESIS_1);
-    await view.findByRole("region", { name: "Chuỗi ngày đọc" });
+    const streak = await view.findByRole("region", { name: "Chuỗi ngày đọc" });
+    expect(within(streak).getByRole("link", { name: "Tiếp tục đọc" })).toBeTruthy();
+    within(streak).getByText("Sáng-thế Ký 1");
+  });
+
+  test("once the last chapter is read through, the next chapter leads and reading it again follows", async () => {
+    const genesis = bookFromAnySlug("sang-the-ky", "vi");
+    if (!genesis) throw new Error("Sáng-thế Ký is missing from the book list");
+    const toc = [{ book: genesis, chapters: [{ number: 1, title: "Ban đầu" }, { number: 2, title: "Vườn Ê-đen" }] }];
+    const done = { ...READ_GENESIS_1, progress: READ_GENESIS_1.progress.map((p) => ({ ...p, completed: true, completedAt: AT })) };
+    const view = await renderAsGuest(done, toc);
+    const links = within(await view.findByRole("region", { name: /Xem tiếp/u })).getAllByRole("link");
+    expect(links.map((a) => a.textContent)).toEqual(["Đọc Sáng-thế Ký 2", "Đọc lại đoạn này"]);
+    expect(links[0].getAttribute("href")).toBe(chapterHref({ slug: genesis.slug, number: 2, locale: "vi" }));
   });
 
   test("forgets it once the reader has nothing to continue", async () => {

@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createMemo, For, Match, Show, Switch } from "solid-js";
+import { createMemo, For, Match, type ParentProps, Show, Switch } from "solid-js";
 import { bookFromAnySlug } from "../../lib/content/books";
 import { flameFor, isMilestone, nextMilestone } from "../../lib/streak/flames";
 import type { StreakState } from "../../lib/streak/streak";
@@ -20,8 +20,11 @@ const SHORT_READINGS = [
 
 const btn = "inline-flex min-h-11 items-center justify-center rounded-full px-5 font-medium transition-opacity";
 
-/** The streak where the reader starts each day: Today, At risk (from the reminder hour), Rescue, or Done. */
-export function StreakCard(props: { next: NextChapter | null }) {
+/**
+ * The streak where the reader starts each day: Today, At risk (from the reminder hour), Rescue, or Done.
+ * Its children (the chapter to continue) sit under the day count, so the read button is on the first screen in every state.
+ */
+export function StreakCard(props: ParentProps<{ next: NextChapter | null }>) {
   const streak = useStreak();
   const { t } = useLocale();
 
@@ -60,6 +63,8 @@ export function StreakCard(props: { next: NextChapter | null }) {
           </div>
         </div>
 
+        {props.children}
+
         <WeekStrip />
 
         <Switch>
@@ -71,7 +76,6 @@ export function StreakCard(props: { next: NextChapter | null }) {
             <div class="mt-4 space-y-3">
               <p class="text-[15px] font-medium text-ink">{t().streak.atRiskTitle(view().s.days)}</p>
               <p class="font-display text-2xl font-semibold text-thap">{timeLeft()}</p>
-              <NextLink next={props.next} />
               <ShortReadings />
             </div>
           </Match>
@@ -83,7 +87,6 @@ export function StreakCard(props: { next: NextChapter | null }) {
               <p class="text-sm text-muted">
                 {view().s.days > 0 ? t().streak.todayBody(view().s.days) : t().streak.startBody}
               </p>
-              <NextLink next={props.next} />
             </div>
           </Match>
         </Switch>
