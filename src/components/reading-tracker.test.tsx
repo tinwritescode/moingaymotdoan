@@ -119,9 +119,21 @@ describe("done sheet", () => {
     await view.findByText("Mốc mới: Đèn dầu");
     view.getByText("7 ngày liền đọc Lời Chúa. Mai đọc tiếp nhé.");
 
-    fireEvent.click(view.getByRole("button", { name: "Đọc tiếp" }));
+    fireEvent.click(view.getByRole("button", { name: "Ở lại đoạn này" }));
     flush();
     expect(dialog.hasAttribute("open")).toBe(false);
+  });
+
+  test("the sheet's main button leads to the next đoạn", async () => {
+    const [, EXO] = BOOKS;
+    const next = { ...VIEW, next: { book: EXO, number: 1, title: "Ra khỏi Ai Cập" } };
+    const view = renderStreakAt(`${TODAY}T10:00:00`, historyOf(TODAY, 6, 1), () => <ChapterProgressBar view={next} />);
+    fireEvent.click(await view.findByRole("button", { name: "Đánh dấu xong" }));
+    flush();
+
+    const link = view.getByRole("link", { name: `Đọc tiếp ${EXO.name} 1` });
+    expect(link.getAttribute("href")).toBe(`/${EXO.slug}/1`);
+    view.getByRole("button", { name: "Ở lại đoạn này" });
   });
 
   test("clicking outside on the backdrop closes the done sheet", async () => {

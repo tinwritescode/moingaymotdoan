@@ -117,7 +117,7 @@ export function ShareStreak(props: { days: number }) {
               type="button"
               disabled={busy()}
               onClick={() => void draw(size)}
-              class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-accent px-4 text-sm font-medium text-paper transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
+              class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-side px-4 text-sm font-medium text-accent transition-colors hover:bg-accent hover:text-paper disabled:cursor-wait disabled:opacity-60"
             >
               {size === "post" ? t().streak.sharePost : t().streak.shareStory}
             </button>

@@ -241,7 +241,8 @@ export type Messages = {
     shareClose: string;
     cardTagline: (days: number) => string;
     sheetLabel: string;
-    sheetClose: string;
+    sheetNext: (book: string, number: number) => string;
+    sheetStay: string;
     remindMe: (hour: number) => string;
     remindHourLabel: string;
     remindOff: string;
@@ -908,7 +909,8 @@ const VI: Messages = {
     shareClose: "Đóng",
     cardTagline: () => "ngày liền đọc Lời Chúa",
     sheetLabel: "Đọc xong hôm nay",
-    sheetClose: "Đọc tiếp",
+    sheetNext: (book, number) => `Đọc tiếp ${book} ${number}`,
+    sheetStay: "Ở lại đoạn này",
     remindMe: (hour) => `Nhắc tôi lúc ${hour}:00`,
     remindHourLabel: "Giờ nhắc",
     remindOff: "Tắt nhắc",
@@ -1617,7 +1619,8 @@ const EN: Messages = {
     shareClose: "Close",
     cardTagline: (days) => `${dayWord(days)} in a row in God's Word`,
     sheetLabel: "Today's reading done",
-    sheetClose: "Keep reading",
+    sheetNext: (book, number) => `Keep reading: ${book} ${number}`,
+    sheetStay: "Stay on this chapter",
     remindMe: (hour) => `Remind me at ${hour}:00`,
     remindHourLabel: "Reminder time",
     remindOff: "Turn off",

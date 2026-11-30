@@ -184,7 +184,7 @@ export function ChapterProgressBar(props: { view: ChapterView }) {
           )}
         </Show>
       </div>
-      <DoneSheet open={sheetOpen()} onClose={() => setSheetOpen(false)} />
+      <DoneSheet open={sheetOpen()} onClose={() => setSheetOpen(false)} next={props.view.next} />
     </Show>
   );
 }
