@@ -176,7 +176,8 @@ export function applyThemeToDom(mode: ThemeMode): void {
   if (!existing) {
     meta.name = "theme-color";
     meta.dataset.ktThemeColor = "override";
-    document.head.appendChild(meta);
+    // Browsers use the first matching theme-color, so go ahead of the system ones in Document.tsx.
+    document.head.insertBefore(meta, document.head.querySelector('meta[name="theme-color"]'));
   }
   meta.content = color;
 }
@@ -220,7 +221,7 @@ export function buildPrefsInitScript(): string {
     'var m=document.createElement("meta");',
     'm.name="theme-color";m.dataset.ktThemeColor="override";',
     "m.content=tc[t];",
-    "h.appendChild(m);",
+    'h.insertBefore(m,h.querySelector("meta[name=theme-color]"));',
     "}",
     `var f=l.getItem(${safeJson(FONT_STORAGE_KEY)}),v=${safeJson(validFonts)},u=${safeJson(fontUrls)};`,
     "if(f){",
