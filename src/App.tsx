@@ -37,6 +37,8 @@ if (!import.meta.env.SSR && posthogKey) {
 // Offline reading. Production only: dev serves no sw.js (scripts/prerender.mjs writes it).
 if (!import.meta.env.SSR && import.meta.env.PROD && "serviceWorker" in navigator) {
   void navigator.serviceWorker.register("/sw.js");
+  // A new worker drops the old build's files: a page still on that build reloads rather than fail to open a route.
+  window.addEventListener("vite:preloadError", () => window.location.reload());
 }
 
 /** The layout every page shares: the page itself, then the footer. */

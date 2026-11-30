@@ -62,6 +62,7 @@ function boot(network: (url: string) => Promise<Response>) {
       matchAll: async () => windows,
       openWindow: vi.fn(async (_url: string) => null),
     },
+    skipWaiting: vi.fn(async () => {}),
     registration: { showNotification: vi.fn(async (_title: string, _options: unknown) => {}) },
     addEventListener: (type: string, fn: Listener) => listeners.set(type, fn),
   };
@@ -105,6 +106,8 @@ describe("service worker", () => {
     await sw.caches.api.open("kt-shell-v0");
     await sw.caches.api.open("kt-data");
     await sw.dispatch("install");
+    // A new deploy takes over at once, not after every window of the installed app has closed.
+    expect(sw.self.skipWaiting).toHaveBeenCalled();
     await sw.dispatch("activate");
     expect([...sw.caches.stores.keys()].sort()).toEqual(["kt-data", "kt-shell-v1"]);
     expect([...sw.caches.stores.get("kt-shell-v1")!.keys()]).toEqual([`${ORIGIN}/`, `${ORIGIN}/offline.html`]);
@@ -154,13 +157,15 @@ describe("service worker", () => {
     expect(sw.fetched).toEqual([]);
   });
 
-  it("answers chapter data from cache at once and refreshes it in the background", async () => {
-    let version = "old";
-    const sw = boot(() => Promise.resolve(new Response(version)));
+  it("serves chapter data from the network, and the last copy offline", async () => {
+    let version: string | null = "old";
+    const sw = boot(() => (version ? Promise.resolve(new Response(version)) : offline()));
     expect(await (await (await sw.get("/data/sang-the-ky/1.json")).responded!).text()).toBe("old");
 
     version = "new";
-    expect(await (await (await sw.get("/data/sang-the-ky/1.json")).responded!).text()).toBe("old");
+    expect(await (await (await sw.get("/data/sang-the-ky/1.json")).responded!).text()).toBe("new");
+
+    version = null;
     expect(await (await (await sw.get("/data/sang-the-ky/1.json")).responded!).text()).toBe("new");
   });
 

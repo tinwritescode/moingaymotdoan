@@ -9,7 +9,8 @@ const DATA = "kt-data";
 const OFFLINE = "/offline.html";
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(SHELL).then((cache) => cache.addAll(PRECACHE)));
+  // Take over at once: an installed app may never close every window, which would keep the old worker for days.
+  event.waitUntil(caches.open(SHELL).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
@@ -28,9 +29,8 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") return event.respondWith(page(request));
   if (url.origin === self.location.origin) {
     if (url.pathname.startsWith("/assets/")) return event.respondWith(cacheFirst(request, SHELL));
-    if (url.pathname.startsWith("/data/") || url.pathname.startsWith("/lottie/")) {
-      return event.respondWith(staleWhileRevalidate(request, event));
-    }
+    if (url.pathname.startsWith("/data/")) return event.respondWith(networkFirst(request));
+    if (url.pathname.startsWith("/lottie/")) return event.respondWith(staleWhileRevalidate(request, event));
     return;
   }
   if (url.hostname === "fonts.googleapis.com") return event.respondWith(staleWhileRevalidate(request, event));
@@ -49,6 +49,18 @@ async function page(request) {
     if (!hit) return Response.error();
     // A navigation refuses a redirected response, which a host with clean URLs gives /offline.html; copy it.
     return hit.redirected ? new Response(hit.body, hit) : hit;
+  }
+}
+
+/** Chapter and mood data: the latest when online, so new notes show at once; the last copy offline. */
+async function networkFirst(request) {
+  const cache = await caches.open(DATA);
+  try {
+    const res = await fetch(request);
+    if (res.ok) await cache.put(request, res.clone());
+    return res;
+  } catch {
+    return (await cache.match(request)) ?? Response.error();
   }
 }
 
