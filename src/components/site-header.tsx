@@ -9,7 +9,7 @@ import { initialOf } from "../../lib/profile/profile";
 type HeaderSection = "cam-xuc" | "lich-su" | "tho-phuong" | "tai-khoan" | "tuy-chinh";
 
 /**
- * Minimal quiet top bar: moss dot + site name on the left;
+ * Minimal quiet top bar: the app icon and the domain as wordmark (+ "Kinh Thánh" from sm up) on the left;
  * Books picker, mood search (desktop), settings, and account on the right.
  */
 export function SiteHeader(props: ParentProps<{ book?: string; section?: HeaderSection }>) {
@@ -22,10 +22,29 @@ export function SiteHeader(props: ParentProps<{ book?: string; section?: HeaderS
       <div class="mx-auto flex w-full max-w-[40rem] items-center justify-between gap-2 px-4 py-3 font-sans sm:gap-3 sm:px-5">
         <a
           href={homeHref(locale())}
+          aria-label={t().seo.siteName}
           class="kt-brand inline-flex shrink-0 items-center gap-2 text-[15px] font-medium tracking-tight text-ink sm:gap-2.5"
         >
-          <span aria-hidden="true" class="h-2.5 w-2.5 rounded-full bg-accent" />
-          <span class="max-[379px]:sr-only">{t().header.brand}</span>
+          {/* The app icon (public/favicon.svg) drawn inline: the worker serves no /favicon.svg offline. */}
+          <svg viewBox="0 0 64 64" aria-hidden="true" class="h-6 w-6 shrink-0 sm:h-7 sm:w-7">
+            <rect width="64" height="64" rx="15" fill="#4d7059" />
+            <path
+              d="M30 20.5C24.6 17 17.8 16.5 12.2 18C10.9 18.4 10 19.5 10 20.8V42.2C10 43.7 11.4 44.8 12.9 44.4C18.2 42.9 24.6 43.5 30 47.2Z"
+              fill="#fbfaf6"
+            />
+            <path
+              d="M34 20.5C39.4 17 46.2 16.5 51.8 18C53.1 18.4 54 19.5 54 20.8V42.2C54 43.7 52.6 44.8 51.1 44.4C45.8 42.9 39.4 43.5 34 47.2Z"
+              fill="#eceae0"
+            />
+            <path d="M40.5 17.2H47V35.2L43.75 32.1L40.5 35.2Z" fill="#d4a443" />
+          </svg>
+          <span aria-hidden="true">
+            moingay<span class="text-accent">mot</span>doan<span class="hidden font-normal text-muted sm:inline">.xyz</span>
+          </span>
+          <span aria-hidden="true" class="hidden h-4 w-px bg-rule sm:block" />
+          <span aria-hidden="true" class="hidden text-[13px] font-normal text-muted sm:inline">
+            {t().header.brand}
+          </span>
         </a>
 
         <div class="flex items-center gap-1.5 sm:gap-2">
