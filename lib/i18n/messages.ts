@@ -143,7 +143,7 @@ export type Messages = {
     readingFont: string;
     previewLabel: string;
     previewVerse: string;
-    themes: { system: string; light: string; dark: string };
+    themes: Record<"system" | "light" | "dark" | "sepia" | "mist" | "lotus" | "white", string>;
     scales: { sm: string; md: string; lg: string };
     fonts: Record<
       "source-serif" | "literata" | "lora" | "newsreader" | "be-vietnam" | "lexend",
@@ -762,7 +762,15 @@ const VI: Messages = {
     readingFont: "Phông chữ đọc",
     previewLabel: "Xem trước phông chữ",
     previewVerse: "Đức Giê-hô-va là Đấng chăn giữ tôi: tôi sẽ chẳng thiếu thốn gì.",
-    themes: { system: "Hệ thống", light: "Sáng", dark: "Tối" },
+    themes: {
+      system: "Hệ thống",
+      light: "Sáng",
+      dark: "Tối",
+      sepia: "Giấy ngà",
+      mist: "Sương sớm",
+      lotus: "Hoa sen",
+      white: "Giấy trắng",
+    },
     scales: { sm: "Nhỏ", md: "Vừa", lg: "Lớn" },
     fonts: {
       "source-serif": {
@@ -1471,7 +1479,15 @@ const EN: Messages = {
     readingFont: "Reading font",
     previewLabel: "Font preview",
     previewVerse: "The LORD is my shepherd; I shall not want.",
-    themes: { system: "System", light: "Light", dark: "Dark" },
+    themes: {
+      system: "System",
+      light: "Light",
+      dark: "Dark",
+      sepia: "Ivory",
+      mist: "Mist",
+      lotus: "Lotus",
+      white: "White",
+    },
     scales: { sm: "Small", md: "Medium", lg: "Large" },
     fonts: {
       "source-serif": {

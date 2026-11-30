@@ -1,8 +1,19 @@
 @import "tailwindcss";
 
-/* Tĩnh Lặng (Quiet) — đá ấm ban ngày, rêu thẫm ban đêm. Màu chỉ khai báo ở đây. */
+/* Tĩnh Lặng (Quiet) — đá ấm ban ngày, rêu thẫm ban đêm. Màu chỉ khai báo ở đây.
+   `[data-swatch]` mượn bảng màu cho thẻ mẫu trong bộ chọn giao diện. */
 :root {
   color-scheme: light dark;
+  --reading-font: "Source Serif 4", Georgia, serif;
+  /* Quiet motion tokens — one unhurried deceleration curve shared across all surfaces. */
+  --ease-quiet: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-micro: 160ms;
+  --dur-surface: 240ms;
+  --dur-sheet: 340ms;
+}
+
+:root,
+[data-swatch="light"] {
   --paper: #f4f3ee;
   --ink: #2b2e2a;
   --muted: #636a62;
@@ -14,20 +25,22 @@
   --cao: #3d6d4d;
   --vua: #8b6f26;
   --thap: #a3443a;
-  --reading-font: "Source Serif 4", Georgia, serif;
-  /* Quiet motion tokens — one unhurried deceleration curve shared across all surfaces. */
-  --ease-quiet: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-micro: 160ms;
-  --dur-surface: 240ms;
-  --dur-sheet: 340ms;
 }
 
-:root[data-theme="light"] {
+:root[data-theme="light"],
+:root[data-theme="sepia"],
+:root[data-theme="mist"],
+:root[data-theme="lotus"],
+:root[data-theme="white"] {
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+}
+
+:root[data-theme="dark"],
+[data-swatch="dark"] {
   --paper: #111312;
   --ink: #d8ddd6;
   --muted: #8a938b;
@@ -42,7 +55,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root:not([data-theme]) {
     color-scheme: dark;
     --paper: #111312;
     --ink: #d8ddd6;
@@ -56,6 +69,70 @@
     --vua: #e2c572;
     --thap: #eb8c81;
   }
+}
+
+/* Giấy ngà — giấy Kinh Thánh in cũ, mực nâu. */
+:root[data-theme="sepia"],
+[data-swatch="sepia"] {
+  --paper: #f3ead8;
+  --ink: #3b2f22;
+  --muted: #75664f;
+  --accent: #8a5a2b;
+  --rule: #e3d6bb;
+  --card: #f9f2e3;
+  --side: #eadcc0;
+  --mark: #f0d995;
+  --cao: #4f6b3a;
+  --vua: #8b6416;
+  --thap: #a23f2f;
+}
+
+/* Sương sớm — xám xanh mát, nhấn xanh biển. */
+:root[data-theme="mist"],
+[data-swatch="mist"] {
+  --paper: #eef1f4;
+  --ink: #232a31;
+  --muted: #5d6873;
+  --accent: #3f6584;
+  --rule: #dbe1e7;
+  --card: #f7f9fb;
+  --side: #dde7ef;
+  --mark: #f1e6bd;
+  --cao: #3e6b52;
+  --vua: #87691f;
+  --thap: #a5433b;
+}
+
+/* Hoa sen — hồng phấn rất nhạt, nhấn đỏ sen. */
+:root[data-theme="lotus"],
+[data-swatch="lotus"] {
+  --paper: #f8efee;
+  --ink: #3a2a2c;
+  --muted: #735e61;
+  --accent: #a2475a;
+  --rule: #ecdcdc;
+  --card: #fdf7f6;
+  --side: #f3e0e2;
+  --mark: #f2e2b4;
+  --cao: #4a6b4f;
+  --vua: #87661c;
+  --thap: #a8402f;
+}
+
+/* Giấy trắng — trắng tinh, mực gần đen, tương phản cao nhất. */
+:root[data-theme="white"],
+[data-swatch="white"] {
+  --paper: #ffffff;
+  --ink: #1c1d1c;
+  --muted: #5b605b;
+  --accent: #1f6a6a;
+  --rule: #e6e6e3;
+  --card: #fafaf8;
+  --side: #e3f0ef;
+  --mark: #fbeeb0;
+  --cao: #2f6b48;
+  --vua: #85661a;
+  --thap: #a33a2f;
 }
 
 :root[data-font="literata"] {

@@ -5,6 +5,7 @@ import {
   SCALE_OPTIONS,
   THEME_OPTIONS,
   type ReadingScale,
+  type ThemeMode,
 } from "../lib/preferences";
 import { ariaState } from "./aria";
 import { useLocale } from "./locale-context";
@@ -53,24 +54,6 @@ function MoonIcon(props: { class?: string }) {
   );
 }
 
-function SystemIcon(props: { class?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.75"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-      class={props.class ?? "h-3.5 w-3.5"}
-    >
-      <rect x="3.5" y="4.5" width="17" height="12" rx="2" />
-      <path d="M8.5 20h7M12 16.5V20" />
-    </svg>
-  );
-}
-
 /** One-click dark mode toggle in the top bar. */
 export function ThemeToggle(props: { compact?: boolean }) {
   const { ready, resolvedTheme, toggleTheme } = usePreferences();
@@ -103,6 +86,19 @@ export function ThemeToggle(props: { compact?: boolean }) {
   );
 }
 
+/** A palette's paper, ink and accent, read from its `[data-swatch]` tokens in app.css. */
+function ThemeSwatch(props: { id: ThemeMode }) {
+  return (
+    <span
+      data-swatch={props.id}
+      class="flex flex-1 items-center justify-between bg-paper px-1.5 font-serif text-[13px] font-semibold text-ink"
+    >
+      Aa
+      <span class="h-2 w-2 rounded-full bg-accent" />
+    </span>
+  );
+}
+
 /** Reusable color mode, reading size, reading font, and live preview controls (used in DisplayMenu and SettingsPage). */
 export function DisplayControls() {
   const { theme, font, scale, setTheme, setFont } = usePreferences();
@@ -112,30 +108,30 @@ export function DisplayControls() {
     <div class="space-y-4">
       <div class="space-y-1.5">
         <p class="text-[11px] font-medium text-muted">{t().display.colorMode}</p>
-        <div
-          role="group"
-          aria-label={t().display.colorMode}
-          class="grid grid-cols-3 gap-1 rounded-full border border-rule bg-paper/70 p-1 text-xs"
-        >
+        <div role="group" aria-label={t().display.colorMode} class="grid grid-cols-4 gap-1.5">
           <For each={THEME_OPTIONS}>
             {(opt) => (
               <button
                 type="button"
                 aria-pressed={ariaState(theme() === opt.id)}
                 onClick={() => setTheme(opt.id)}
-                class="inline-flex min-h-8 cursor-pointer items-center justify-center gap-1.5 rounded-full px-2.5 text-muted transition-colors hover:text-ink aria-pressed:bg-accent aria-pressed:font-medium aria-pressed:text-paper"
+                class="flex cursor-pointer flex-col gap-1.5 rounded-xl border border-rule bg-paper/50 p-1.5 text-left text-ink transition-colors hover:border-accent/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-pressed:border-accent aria-pressed:bg-side"
               >
-                <Show
-                  when={opt.id === "dark"}
-                  fallback={
-                    <Show when={opt.id === "light"} fallback={<SystemIcon class="h-3.5 w-3.5" />}>
-                      <SunIcon class="h-3.5 w-3.5" />
-                    </Show>
-                  }
-                >
-                  <MoonIcon class="h-3.5 w-3.5" />
-                </Show>
-                <span>{t().display.themes[opt.id]}</span>
+                <span aria-hidden="true" class="flex h-8 overflow-hidden rounded-lg border border-rule">
+                  <Show when={opt.id === "system"} fallback={<ThemeSwatch id={opt.id} />}>
+                    {/* Theo máy: nửa sáng có chữ, nửa tối có chấm nhấn. */}
+                    <span
+                      data-swatch="light"
+                      class="flex flex-1 items-center bg-paper px-1.5 font-serif text-[13px] font-semibold text-ink"
+                    >
+                      Aa
+                    </span>
+                    <span data-swatch="dark" class="flex flex-1 items-center justify-end bg-paper px-1.5">
+                      <span class="h-2 w-2 rounded-full bg-accent" />
+                    </span>
+                  </Show>
+                </span>
+                <span class="px-0.5 text-[11px] leading-tight">{t().display.themes[opt.id]}</span>
               </button>
             )}
           </For>
