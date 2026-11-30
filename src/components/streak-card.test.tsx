@@ -15,10 +15,16 @@ describe("<StreakCard />", () => {
     localStorage.clear();
   });
 
-  test("a new reader is invited to light the first candle", async () => {
-    const view = renderStreakAt(`${TODAY}T10:00:00`, { progress: [], logs: [] }, card);
+  test("a new reader is invited to light the first candle, from the chapter the card holds", async () => {
+    const ui = () => (
+      <StreakCard next={NEXT}>
+        <a href="/giang/3">Tiếp tục đọc</a>
+      </StreakCard>
+    );
+    const view = renderStreakAt(`${TODAY}T10:00:00`, { progress: [], logs: [] }, ui);
     await view.findByText("Thắp ngọn nến hôm nay");
-    expect(view.getByRole("link", { name: "Đọc Giăng 4" }).getAttribute("href")).toBe("/giang/4");
+    expect(view.getByRole("link", { name: "Tiếp tục đọc" }).getAttribute("href")).toBe("/giang/3");
+    expect(view.queryByRole("link", { name: "Đọc Giăng 4" })).toBeNull();
   });
 
   test("from the reminder hour, the countdown and two short psalms", async () => {
