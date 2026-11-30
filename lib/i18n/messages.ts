@@ -204,6 +204,14 @@ export type Messages = {
     /** Monday to Sunday. */
     weekdays: readonly [string, string, string, string, string, string, string];
     marks: Record<"read" | "rest" | "rekindled" | "missed" | "today" | "future", string>;
+    /** The calendar's switch between this week and a whole month. */
+    views: { label: string; week: string; month: string };
+    prevMonth: string;
+    nextMonth: string;
+    /** `month` is 1 to 12. */
+    monthTitle: (month: number, year: number) => string;
+    /** One day of the month view and what happened on it: "29/11: 2 đoạn". */
+    dayDetail: (day: number, month: number, detail: string) => string;
     startTitle: string;
     startBody: string;
     todayTitle: string;
@@ -865,6 +873,11 @@ const VI: Messages = {
     record: (days) => `Kỷ lục ${days} ngày`,
     weekdays: ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
     marks: { read: "đã đọc", rest: "ngày Sa-bát", rekindled: "đã thắp lại", missed: "chưa đọc", today: "hôm nay", future: "sắp tới" },
+    views: { label: "Lịch đọc", week: "Tuần", month: "Tháng" },
+    prevMonth: "Tháng trước",
+    nextMonth: "Tháng sau",
+    monthTitle: (month, year) => `Tháng ${month}, ${year}`,
+    dayDetail: (day, month, detail) => `${day}/${month}: ${detail}`,
     startTitle: "Thắp ngọn nến hôm nay",
     startBody: "Đọc một đoạn hôm nay để bắt đầu chuỗi ngày đọc.",
     todayTitle: "Hôm nay: một đoạn để giữ lửa",
@@ -1583,6 +1596,11 @@ const EN: Messages = {
     record: (days) => `Best ${days} ${dayWord(days)}`,
     weekdays: ["M", "T", "W", "T", "F", "S", "S"],
     marks: { read: "read", rest: "Sabbath rest", rekindled: "rekindled", missed: "missed", today: "today", future: "to come" },
+    views: { label: "Reading calendar", week: "Week", month: "Month" },
+    prevMonth: "Previous month",
+    nextMonth: "Next month",
+    monthTitle: (month, year) => `${EN.home.months[month - 1]} ${year}`,
+    dayDetail: (day, month, detail) => `${EN.home.months[month - 1].slice(0, 3)} ${day}: ${detail}`,
     startTitle: "Light your candle today",
     startBody: "Read one chapter today to start your streak.",
     todayTitle: "Today: one chapter keeps the flame",

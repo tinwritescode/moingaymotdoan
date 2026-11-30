@@ -67,4 +67,23 @@ describe("<StreakCard />", () => {
     const view = renderStreakAt(`${TODAY}T10:00:00`, history, card);
     await view.findByText("Mốc mới: Đèn dầu");
   });
+
+  test("the month view counts đoạn each day, back to the month of the first reading", async () => {
+    const history = { progress: [], logs: [...historyOf(TODAY, 3, 0).logs, chapterLog(TODAY, "giang/4"), chapterLog("2026-10-30")] };
+    const view = renderStreakAt(`${TODAY}T10:00:00`, history, card);
+    (await view.findByRole("button", { name: "Tháng" })).click();
+    flush();
+    await view.findByText("Tháng 11, 2026");
+    expect(view.getByRole("status").textContent).toBe("29/11: 2 đoạn");
+    expect(view.getByRole("button", { name: "Tháng sau" }).hasAttribute("disabled")).toBe(true);
+    view.getByRole("button", { name: "28/11: 1 đoạn" }).click();
+    flush();
+    expect(view.getByRole("status").textContent).toBe("28/11: 1 đoạn");
+    view.getByRole("button", { name: "Tháng trước" }).click();
+    flush();
+    await view.findByText("Tháng 10, 2026");
+    view.getByRole("button", { name: "30/10: 1 đoạn" });
+    view.getByRole("button", { name: "29/10: chưa đọc" });
+    expect(view.getByRole("button", { name: "Tháng trước" }).hasAttribute("disabled")).toBe(true);
+  });
 });
