@@ -1,4 +1,3 @@
-export type ThemeMode = "system" | "light" | "dark";
 export type ResolvedTheme = "light" | "dark";
 export type ReadingScale = "sm" | "md" | "lg";
 export type ReadingFontId = "source-serif" | "literata" | "lora" | "newsreader" | "be-vietnam" | "lexend";
@@ -11,6 +10,23 @@ export const CONTINUE_HEIGHT_STORAGE_KEY = "kt:continue-height:v1";
 
 export const THEME_COLOR_LIGHT = "#f4f3ee";
 export const THEME_COLOR_DARK = "#111312";
+
+/**
+ * Hệ thống theo máy; các bảng còn lại khai `scheme` (sáng/tối) và `color` (thẻ `theme-color`,
+ * trùng `--paper` của bảng trong app.css).
+ */
+export const THEME_OPTIONS = [
+  { id: "system", scheme: null, color: null },
+  { id: "light", scheme: "light", color: THEME_COLOR_LIGHT },
+  { id: "dark", scheme: "dark", color: THEME_COLOR_DARK },
+  { id: "sepia", scheme: "light", color: "#f3ead8" },
+  { id: "mist", scheme: "light", color: "#eef1f4" },
+  { id: "lotus", scheme: "light", color: "#f8efee" },
+  { id: "white", scheme: "light", color: "#ffffff" },
+] as const satisfies readonly { id: string; scheme: ResolvedTheme | null; color: string | null }[];
+
+export type ThemeMode = (typeof THEME_OPTIONS)[number]["id"];
+type ThemeOption = (typeof THEME_OPTIONS)[number];
 
 export const DEFAULT_THEME: ThemeMode = "system";
 export const DEFAULT_FONT: ReadingFontId = "source-serif";
@@ -91,12 +107,6 @@ export const READING_FONTS: readonly ReadingFontOption[] = [
   },
 ] as const;
 
-export const THEME_OPTIONS: readonly { id: ThemeMode; label: string }[] = [
-  { id: "system", label: "Hệ thống" },
-  { id: "light", label: "Sáng" },
-  { id: "dark", label: "Tối" },
-] as const;
-
 export const SCALE_OPTIONS: readonly { id: ReadingScale; label: string; sampleClass: string }[] = [
   { id: "sm", label: "Nhỏ", sampleClass: "text-xs" },
   { id: "md", label: "Vừa", sampleClass: "text-sm" },
@@ -104,14 +114,14 @@ export const SCALE_OPTIONS: readonly { id: ReadingScale; label: string; sampleCl
 ] as const;
 
 const FONT_BY_ID = new Map<ReadingFontId, ReadingFontOption>(READING_FONTS.map((f) => [f.id, f]));
+const THEME_BY_ID = new Map<string, ThemeOption>(THEME_OPTIONS.map((o) => [o.id, o]));
 
 export function getReadingFont(id: ReadingFontId): ReadingFontOption {
   return FONT_BY_ID.get(id) ?? READING_FONTS[0];
 }
 
 export function parseThemeMode(raw: string | null | undefined): ThemeMode {
-  if (raw === "light" || raw === "dark" || raw === "system") return raw;
-  return DEFAULT_THEME;
+  return (raw && THEME_BY_ID.get(raw)?.id) || DEFAULT_THEME;
 }
 
 export function parseReadingFont(raw: string | null | undefined): ReadingFontId {
@@ -125,8 +135,7 @@ export function parseReadingScale(raw: string | null | undefined): ReadingScale 
 }
 
 export function resolveTheme(mode: ThemeMode, systemDark: boolean): ResolvedTheme {
-  if (mode === "light" || mode === "dark") return mode;
-  return systemDark ? "dark" : "light";
+  return THEME_BY_ID.get(mode)?.scheme ?? (systemDark ? "dark" : "light");
 }
 
 export function ensureFontStylesheet(id: ReadingFontId): void {
@@ -148,7 +157,7 @@ export function preloadAllReadingFonts(): void {
   }
 }
 
-export function applyThemeToDom(mode: ThemeMode, resolved: ResolvedTheme): void {
+export function applyThemeToDom(mode: ThemeMode): void {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
   if (mode === "system") {
@@ -158,7 +167,8 @@ export function applyThemeToDom(mode: ThemeMode, resolved: ResolvedTheme): void 
   }
 
   const existing = document.head.querySelector('meta[data-kt-theme-color="override"]');
-  if (mode === "system") {
+  const color = THEME_BY_ID.get(mode)?.color;
+  if (!color) {
     existing?.remove();
     return;
   }
@@ -166,9 +176,10 @@ export function applyThemeToDom(mode: ThemeMode, resolved: ResolvedTheme): void 
   if (!existing) {
     meta.name = "theme-color";
     meta.dataset.ktThemeColor = "override";
-    document.head.appendChild(meta);
+    // Browsers use the first matching theme-color, so go ahead of the system ones in Document.tsx.
+    document.head.insertBefore(meta, document.head.querySelector('meta[name="theme-color"]'));
   }
-  meta.content = resolved === "dark" ? THEME_COLOR_DARK : THEME_COLOR_LIGHT;
+  meta.content = color;
 }
 
 export function applyFontToDom(id: ReadingFontId): void {
@@ -195,18 +206,22 @@ export function buildPrefsInitScript(): string {
     validFonts[font.id] = 1;
     if (font.stylesheetUrl) fontUrls[font.id] = font.stylesheetUrl;
   }
+  const themeColors: Record<string, string> = {};
+  for (const option of THEME_OPTIONS) {
+    if (option.color) themeColors[option.id] = option.color;
+  }
   const safeJson = (value: unknown) => JSON.stringify(value).replace(/&/g, "\\u0026");
 
   return [
     "try{",
     "var d=document.documentElement,h=document.head,l=localStorage;",
-    `var t=l.getItem(${safeJson(THEME_STORAGE_KEY)});`,
-    'if(t==="light"||t==="dark"){',
+    `var t=l.getItem(${safeJson(THEME_STORAGE_KEY)}),tc=${safeJson(themeColors)};`,
+    "if(tc.hasOwnProperty(t)){",
     "d.dataset.theme=t;",
     'var m=document.createElement("meta");',
     'm.name="theme-color";m.dataset.ktThemeColor="override";',
-    `m.content=t==="dark"?${safeJson(THEME_COLOR_DARK)}:${safeJson(THEME_COLOR_LIGHT)};`,
-    "h.appendChild(m);",
+    "m.content=tc[t];",
+    'h.insertBefore(m,h.querySelector("meta[name=theme-color]"));',
     "}",
     `var f=l.getItem(${safeJson(FONT_STORAGE_KEY)}),v=${safeJson(validFonts)},u=${safeJson(fontUrls)};`,
     "if(f){",

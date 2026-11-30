@@ -18,6 +18,7 @@ describe("preferences helpers", () => {
     expect(parseThemeMode("dark")).toBe("dark");
     expect(parseThemeMode("light")).toBe("light");
     expect(parseThemeMode("system")).toBe("system");
+    expect(parseThemeMode("white")).toBe("white");
     expect(parseThemeMode("unknown")).toBe(DEFAULT_THEME);
     expect(parseThemeMode(null)).toBe(DEFAULT_THEME);
 
@@ -36,6 +37,7 @@ describe("preferences helpers", () => {
     expect(resolveTheme("system", false)).toBe("light");
     expect(resolveTheme("light", true)).toBe("light");
     expect(resolveTheme("dark", false)).toBe("dark");
+    expect(resolveTheme("mist", true)).toBe("light");
   });
 
   test("curated reading fonts have unique ids and valid Google Fonts URLs when on-demand", () => {

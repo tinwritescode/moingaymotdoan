@@ -111,13 +111,11 @@ export function PreferencesProvider(props: ParentProps) {
     };
   });
 
-  const appliedThemeKey = createMemo(() => (ready() ? `${theme()}:${resolvedTheme()}` : null));
+  const appliedTheme = createMemo(() => (ready() ? theme() : null));
   createEffect(
-    () => appliedThemeKey(),
-    (key) => {
-      if (!key) return;
-      const [mode, resolved] = key.split(":") as [ThemeMode, ResolvedTheme];
-      applyThemeToDom(mode, resolved);
+    () => appliedTheme(),
+    (mode) => {
+      if (mode) applyThemeToDom(mode);
     },
   );
 

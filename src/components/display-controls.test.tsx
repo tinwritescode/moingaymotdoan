@@ -134,6 +134,45 @@ describe("<ThemeToggle /> & <DisplayMenu />", () => {
     expect(link?.getAttribute("href")).toContain("&display=swap");
   });
 
+  test("chọn bảng màu sáng Giấy ngà rồi bấm nút mặt trăng thì sang Tối", () => {
+    const { getByRole } = render(() => (
+      <PreferencesProvider>
+        <ThemeToggle />
+        <DisplayMenu />
+      </PreferencesProvider>
+    ));
+    flush();
+    const menu = within(openPopover(getByRole("button", { name: "Tùy chỉnh phông chữ, cỡ chữ và chế độ tối" })));
+
+    const systemMeta = document.createElement("meta");
+    systemMeta.name = "theme-color";
+    systemMeta.content = THEME_COLOR_LIGHT;
+    document.head.appendChild(systemMeta);
+    fireEvent.click(menu.getByRole("button", { name: "Giấy ngà", hidden: true }));
+    flush();
+    expect(document.documentElement.dataset.theme).toBe("sepia");
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe("sepia");
+    expect(document.head.querySelector('meta[name="theme-color"]')?.getAttribute("content")).toBe("#f3ead8");
+    systemMeta.remove();
+
+    fireEvent.click(getByRole("button", { name: "Chuyển sang chế độ tối" }));
+    flush();
+    expect(document.documentElement.dataset.theme).toBe("dark");
+  });
+
+  test("init script áp bảng màu Hoa sen đã lưu trước khi vẽ, trước thẻ theme-color của hệ thống", () => {
+    // Trình duyệt dùng thẻ theme-color khớp đầu tiên, nên thẻ của bảng màu phải đứng trước.
+    const systemMeta = document.createElement("meta");
+    systemMeta.name = "theme-color";
+    systemMeta.content = THEME_COLOR_LIGHT;
+    document.head.appendChild(systemMeta);
+    window.localStorage.setItem(THEME_STORAGE_KEY, "lotus");
+    new Function(PREFS_INIT_SCRIPT)();
+    expect(document.documentElement.dataset.theme).toBe("lotus");
+    expect(document.head.querySelector('meta[name="theme-color"]')?.getAttribute("content")).toBe("#f8efee");
+    systemMeta.remove();
+  });
+
   test("renders English labels and BSB Psalm 23:1 preview under LocaleProvider('en')", async () => {
     const { artifact } = await captureArtifact(
       () => {
