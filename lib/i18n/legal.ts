@@ -22,7 +22,7 @@ export const LEGAL: Record<Locale, Record<LegalKind, LegalDoc>> = {
       title: "Quyền riêng tư",
       description:
         "Cách Mỗi Ngày Một Đoạn xử lý lịch sử đọc khi bạn đọc không cần tài khoản hoặc đăng nhập đồng bộ — không quảng cáo, không cookie theo dõi.",
-      updated: "2026-11-25",
+      updated: "2026-12-02",
       sections: [
         {
           heading: "Đọc không cần tài khoản",
@@ -50,14 +50,15 @@ export const LEGAL: Record<Locale, Record<LegalKind, LegalDoc>> = {
         {
           heading: "Thống kê lượt truy cập",
           paragraphs: [
-            "Để biết trang nào được đọc nhiều và trang có tải nhanh không, chúng tôi dùng PostHog (máy chủ tại Mỹ) ở chế độ không cookie: trang web không lưu cookie hay mã định danh nào trên thiết bị của bạn, và lượt truy cập không được gắn với tài khoản hay danh tính của bạn.",
+            "Để biết trang nào được đọc nhiều và trang có tải nhanh không, chúng tôi dùng PostHog (máy chủ tại Mỹ) ở chế độ không cookie: trang web không lưu cookie hay mã định danh nào trên thiết bị của bạn. Khi bạn chưa đăng nhập, lượt truy cập không được gắn với danh tính của bạn.",
             "PostHog nhận địa chỉ trang bạn mở, các lượt bấm trên trang, loại trình duyệt và thiết bị, cùng thông tin kỹ thuật của lượt truy cập (như địa chỉ IP). Chúng tôi không ghi lại màn hình hay phiên truy cập của bạn.",
+            "Khi bạn đã đăng nhập, các lượt truy cập này được gắn với mã tài khoản WorkOS của bạn (một chuỗi ký tự ngẫu nhiên, không phải email hay tên), để chúng tôi biết mỗi người đọc những đoạn nào. Khi bạn đăng xuất, việc gắn này dừng lại. Nếu bạn muốn chúng tôi xóa dữ liệu này trên PostHog, xin nhắn cho chúng tôi qua liên kết liên hệ bên dưới.",
           ],
         },
         {
           heading: "Các dịch vụ hạ tầng",
           paragraphs: [
-            "Để vận hành trang web, chúng tôi sử dụng bốn đơn vị hạ tầng: WorkOS (đăng nhập và xác thực tài khoản), Neon (cơ sở dữ liệu và API), Vercel (lưu trữ trang web tĩnh) và PostHog (thống kê lượt truy cập ẩn danh).",
+            "Để vận hành trang web, chúng tôi sử dụng bốn đơn vị hạ tầng: WorkOS (đăng nhập và xác thực tài khoản), Neon (cơ sở dữ liệu và API), Vercel (lưu trữ trang web tĩnh) và PostHog (thống kê lượt truy cập).",
             "Cũng như mọi nhà cung cấp máy chủ web khác, Vercel có thể xử lý các thông tin kỹ thuật tiêu chuẩn của mỗi lượt truy cập (chẳng hạn địa chỉ IP) để gửi trang web đến trình duyệt của bạn.",
           ],
         },
@@ -156,7 +157,7 @@ export const LEGAL: Record<Locale, Record<LegalKind, LegalDoc>> = {
       title: "Privacy Policy",
       description:
         "How Mỗi Ngày Một Đoạn handles reading history locally or with an optional account — with no ads, no tracking cookies, and simple ways to delete your data.",
-      updated: "2026-11-25",
+      updated: "2026-12-02",
       sections: [
         {
           heading: "Reading without an account",
@@ -184,14 +185,15 @@ export const LEGAL: Record<Locale, Record<LegalKind, LegalDoc>> = {
         {
           heading: "Visit statistics",
           paragraphs: [
-            "To learn which pages are read most and whether pages load quickly, we use PostHog (servers in the US) in cookieless mode: the site stores no cookies or identifiers on your device, and visits are not tied to your account or identity.",
+            "To learn which pages are read most and whether pages load quickly, we use PostHog (servers in the US) in cookieless mode: the site stores no cookies or identifiers on your device. While you are signed out, visits are not tied to your identity.",
             "PostHog receives the address of each page you open, clicks on the page, your browser and device type, and technical request data (such as your IP address). We do not record your screen or your sessions.",
+            "While you are signed in, these visits are tied to your WorkOS account id (a random string, not your email or name), so we can see which chapters each reader reads. Signing out stops this. If you want this data deleted from PostHog, message us through the contact link below.",
           ],
         },
         {
           heading: "Service providers",
           paragraphs: [
-            "Four service providers help run the site: WorkOS (sign-in and authentication), Neon (database and API), Vercel (static site hosting), and PostHog (anonymous visit statistics).",
+            "Four service providers help run the site: WorkOS (sign-in and authentication), Neon (database and API), Vercel (static site hosting), and PostHog (visit statistics).",
             "Like any web host, Vercel may process standard web request data, such as your IP address, in order to serve pages to your browser.",
           ],
         },
