@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/solid-query";
-import { Loading } from "solid-js";
-import { AuthProvider } from "./components/auth-context";
+import { createEffect, createMemo, Loading } from "solid-js";
+import { AuthProvider, useAuth } from "./components/auth-context";
 import { HistoryProvider } from "./components/history-context";
 import { InstallCorner } from "./components/install-corner";
 import { RouterLocaleProvider } from "./components/locale-context";
@@ -10,28 +10,37 @@ import { SiteFooter } from "./components/site-footer";
 import { ProfileProvider } from "./components/profile-context";
 import { StreakProvider } from "./components/streak-context";
 import { PageSkeleton } from "./components/skeleton";
-import { isStandalone } from "./lib/install";
+import { followSignedInUser, registerDisplayMode } from "./lib/analytics";
 import { Router } from "./router";
 import "./app.css";
 
 const posthogKey = (import.meta.env.VITE_POSTHOG_KEY ?? "").trim();
-if (!import.meta.env.SSR && posthogKey) {
-  // Browser only: the dynamic import keeps posthog-js out of SSR/prerender and the first bundle.
-  // Cookieless and no replay: anonymous counts only, as the privacy policy promises.
-  void import("posthog-js").then(({ default: posthog }) => {
-    posthog.init(posthogKey, {
-      // Same-origin path proxied to PostHog (vercel.json rewrites, vite server.proxy in dev),
-      // so ad blockers that block *.posthog.com let the events through.
-      api_host: "/k7q",
-      ui_host: "https://us.posthog.com",
-      defaults: "2026-05-30",
-      cookieless_mode: "always",
-      disable_session_recording: true,
-    });
-    // Installed-app sessions and installs, to tell whether the PWA is used.
-    posthog.register({ display_mode: isStandalone() ? "standalone" : "browser" });
-    window.addEventListener("appinstalled", () => posthog.capture("app_installed"));
-  });
+// Browser only: the dynamic import keeps posthog-js out of SSR/prerender and the first bundle.
+// Cookieless and no replay; signed-in readers are tied to their WorkOS id, as the privacy policy says.
+// Resolves to the hook that keeps PostHog's person in step with the signed-in reader.
+const followUser =
+  !import.meta.env.SSR && posthogKey
+    ? import("posthog-js").then(({ default: posthog }) => {
+        posthog.init(posthogKey, {
+          // Same-origin path proxied to PostHog (vercel.json rewrites, vite server.proxy in dev),
+          // so ad blockers that block *.posthog.com let the events through.
+          api_host: "/k7q",
+          ui_host: "https://us.posthog.com",
+          defaults: "2026-05-30",
+          cookieless_mode: "always",
+          disable_session_recording: true,
+        });
+        registerDisplayMode(posthog);
+        window.addEventListener("appinstalled", () => posthog.capture("app_installed"));
+        return followSignedInUser(posthog);
+      })
+    : null;
+
+function AnalyticsIdentity() {
+  const auth = useAuth();
+  const userId = createMemo(() => auth.user()?.id ?? null);
+  createEffect(userId, (id) => void followUser?.then((follow) => follow(id)));
+  return null;
 }
 
 // Offline reading. Production only: dev serves no sw.js (scripts/prerender.mjs writes it).
@@ -48,6 +57,7 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <PreferencesProvider>
         <AuthProvider>
+          <AnalyticsIdentity />
           <HistoryProvider>
             <StreakProvider>
               <ProfileProvider>
