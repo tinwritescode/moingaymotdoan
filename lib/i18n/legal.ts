@@ -67,7 +67,7 @@ export const LEGAL: Record<Locale, Record<LegalKind, LegalDoc>> = {
           paragraphs: [
             "Lịch sử đọc đã đồng bộ được giữ lại cho đến khi bạn tự xóa hoặc yêu cầu chúng tôi xóa tài khoản.",
             "Trên trang Lịch sử, bạn có thể xóa từng mục riêng lẻ hoặc chọn “Xóa hết” để xóa toàn bộ lịch sử đọc khỏi cả trình duyệt lẫn máy chủ của chúng tôi. Khi bạn đăng xuất, trang web sẽ ngừng đồng bộ.",
-            "Nếu bạn muốn xóa hẳn tài khoản, xin nhắn cho chúng tôi qua liên kết liên hệ bên dưới. Chúng tôi sẽ xóa tài khoản của bạn trên WorkOS cùng toàn bộ lịch sử đọc còn lại.",
+            "Nếu bạn muốn xóa hẳn tài khoản, xin nhắn cho chúng tôi qua liên kết liên hệ bên dưới. Chúng tôi sẽ xóa tài khoản của bạn trên WorkOS cùng toàn bộ lịch sử đọc còn lại, và xóa trên PostHog các lượt truy cập đã gắn với tài khoản đó.",
           ],
         },
         {
@@ -202,7 +202,7 @@ export const LEGAL: Record<Locale, Record<LegalKind, LegalDoc>> = {
           paragraphs: [
             "We keep your synced reading history until you delete it or ask us to delete your account.",
             "On the History page, you can delete individual entries or use “Clear all” to remove all of your reading history from both your browser and our server. Signing out stops syncing.",
-            "To delete your account itself, please reach out through the contact link below. We will delete your WorkOS account along with any remaining reading history.",
+            "To delete your account itself, please reach out through the contact link below. We will delete your WorkOS account along with any remaining reading history, and delete the visits tied to that account from PostHog.",
           ],
         },
         {

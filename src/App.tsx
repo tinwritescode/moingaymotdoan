@@ -18,7 +18,7 @@ const posthogKey = (import.meta.env.VITE_POSTHOG_KEY ?? "").trim();
 // Browser only: the dynamic import keeps posthog-js out of SSR/prerender and the first bundle.
 // Cookieless and no replay; signed-in readers are tied to their WorkOS id, as the privacy policy says.
 // Resolves to the hook that keeps PostHog's person in step with the signed-in reader.
-const followUser =
+const followUserReady =
   !import.meta.env.SSR && posthogKey
     ? import("posthog-js").then(({ default: posthog }) => {
         posthog.init(posthogKey, {
@@ -39,7 +39,7 @@ const followUser =
 function AnalyticsIdentity() {
   const auth = useAuth();
   const userId = createMemo(() => auth.user()?.id ?? null);
-  createEffect(userId, (id) => void followUser?.then((follow) => follow(id)));
+  createEffect(userId, (id) => void followUserReady?.then((follow) => follow(id)));
   return null;
 }
 
