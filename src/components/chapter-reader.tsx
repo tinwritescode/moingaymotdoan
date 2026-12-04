@@ -170,7 +170,7 @@ export function ChapterReader(props: { view: ChapterView; scale?: ReadingScale }
           <section
             id="cau-chuyen"
             aria-label={t().chapter.storyAriaLabel}
-            class={["kt-scripture mt-8 scroll-mt-16 space-y-6", SCALE_CLASS[props.scale ?? "md"]]}
+            class={["kt-scripture mt-8 scroll-mt-16 space-y-6 text-justify", SCALE_CLASS[props.scale ?? "md"]]}
           >
             <For each={section("story")?.paragraphs ?? []}>
               {(p, i) => (
@@ -190,7 +190,7 @@ export function ChapterReader(props: { view: ChapterView; scale?: ReadingScale }
             <h2 id="dieu-can-nho" class="font-sans text-sm font-medium text-accent">
               {t().chapter.keyTakeaways}
             </h2>
-            <div class="mt-2.5 space-y-3 text-[1.06rem] leading-[1.75] text-ink">
+            <div class="mt-2.5 space-y-3 text-justify text-[1.06rem] leading-[1.75] text-ink">
               <Prose section={section("takeaways")} />
             </div>
           </section>
@@ -210,7 +210,7 @@ export function ChapterReader(props: { view: ChapterView; scale?: ReadingScale }
                     class="h-2 w-2 shrink-0 rotate-45 border-r-[1.5px] border-b-[1.5px] border-muted transition-transform duration-200 ease-[var(--ease-quiet)] group-open:-rotate-135 motion-reduce:transition-none"
                   />
                 </summary>
-                <div class="kt-note-body space-y-4 pb-5 text-[1.06rem] leading-[1.8]">{f.body()}</div>
+                <div class="kt-note-body space-y-4 pb-5 text-justify text-[1.06rem] leading-[1.8]">{f.body()}</div>
               </details>
             )}
           </For>
