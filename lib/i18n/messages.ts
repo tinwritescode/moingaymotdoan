@@ -251,8 +251,9 @@ export type Messages = {
     sheetLabel: string;
     sheetNext: (book: string, number: number) => string;
     sheetStay: string;
-    remindMe: (hour: number) => string;
-    remindHourLabel: string;
+    /** `place` names the clock when the device is outside Vietnam (see zonePlace). */
+    remindMe: (hour: number, place: string | null) => string;
+    remindHourLabel: (place: string | null) => string;
     remindOff: string;
     remindTry: string;
     remindBlocked: string;
@@ -932,8 +933,8 @@ const VI: Messages = {
     sheetLabel: "Đọc xong hôm nay",
     sheetNext: (book, number) => `Đọc tiếp ${book} ${number}`,
     sheetStay: "Ở lại đoạn này",
-    remindMe: (hour) => `Nhắc tôi lúc ${hour}:00`,
-    remindHourLabel: "Giờ nhắc",
+    remindMe: (hour, place) => `Nhắc tôi lúc ${hour}:00${place ? ` giờ ${place}` : ""}`,
+    remindHourLabel: (place) => (place ? `Giờ nhắc (giờ ${place})` : "Giờ nhắc"),
     remindOff: "Tắt nhắc",
     remindTry: "Xem thử thông báo",
     remindBlocked: "Trình duyệt đang chặn thông báo của trang. Mở cài đặt trang để bật lại.",
@@ -1655,8 +1656,8 @@ const EN: Messages = {
     sheetLabel: "Today's reading done",
     sheetNext: (book, number) => `Keep reading: ${book} ${number}`,
     sheetStay: "Stay on this chapter",
-    remindMe: (hour) => `Remind me at ${hour}:00`,
-    remindHourLabel: "Reminder time",
+    remindMe: (hour, place) => `Remind me at ${hour}:00${place ? ` ${place} time` : ""}`,
+    remindHourLabel: (place) => (place ? `Reminder time (${place})` : "Reminder time"),
     remindOff: "Turn off",
     remindTry: "Preview a notification",
     remindBlocked: "Your browser blocks this site's notifications. Allow them in the site settings.",

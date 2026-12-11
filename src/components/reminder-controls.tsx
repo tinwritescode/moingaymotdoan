@@ -1,6 +1,6 @@
 import { createEffect, createMemo, createSignal, For, onSettled, Show } from "solid-js";
 import { localDateKey } from "../../lib/history/types";
-import { reportFor, sampleReminder } from "../../lib/streak/reminders";
+import { reportFor, sampleReminder, zonePlace } from "../../lib/streak/reminders";
 import { isStandalone, platformOf } from "../lib/install";
 import {
   loadSubscription,
@@ -18,6 +18,9 @@ import { useStreak } from "./streak-context";
 
 const HOURS = Array.from({ length: 18 }, (_, i) => i + 6);
 
+/** The device's IANA time zone: the server reads the reminder hour on this clock. */
+const deviceTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+
 /** The report this device sends with its subscription; null until the streak is known. */
 function useReport() {
   const streak = useStreak();
@@ -26,7 +29,7 @@ function useReport() {
     if (!streak.ready()) return null;
     return {
       ...reportFor(streak.state(), localDateKey(streak.now())),
-      tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      tz: deviceTimeZone(),
       remindHour: streak.remindHour(),
       locale: locale(),
     };
@@ -65,6 +68,9 @@ export function ReminderControls(props: { standalone?: boolean } = {}) {
     setMounted(true);
     if (pushSupported() && Notification.permission === "denied") setStatus("blocked");
   });
+
+  // Read after mount only: the prerendered page has no device clock.
+  const place = () => zonePlace(deviceTimeZone());
 
   const iosInBrowser = () => !pushSupported() && platformOf(navigator) === "ios" && !isStandalone();
 
@@ -112,13 +118,13 @@ export function ReminderControls(props: { standalone?: boolean } = {}) {
                   onClick={() => void turnOn()}
                   class="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-rule px-4 text-ink transition-colors hover:border-accent disabled:cursor-default disabled:opacity-60"
                 >
-                  {t().streak.remindMe(streak.remindHour())}
+                  {t().streak.remindMe(streak.remindHour(), place())}
                 </button>
               }
             >
               <>
                 <label class="flex items-center gap-2 text-ink">
-                  <span>{t().streak.remindHourLabel}</span>
+                  <span>{t().streak.remindHourLabel(place())}</span>
                   <select
                     class="min-h-11 rounded-lg border border-rule bg-paper px-2 text-ink"
                     value={streak.remindHour()}
