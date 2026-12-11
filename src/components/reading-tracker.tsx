@@ -9,6 +9,8 @@ import { useLocale } from "./locale-context";
 import { ProgressRing } from "./progress-ring";
 
 const VISIT_SETTLE_MS = 500;
+/** A reader who reaches the end of a đoạn and has stayed this long has read it: it counts as done without a tap. */
+export const AUTO_COMPLETE_MS = 30_000;
 
 /** Shared debounced visit recorder so chapter and mood trackers do not duplicate timer wiring. */
 function VisitRecorder(props: { target: VisitInput | null }) {
@@ -64,27 +66,14 @@ export function MoodVisitRecorder(props: { slug: string; title: string; groupNam
 /**
  * Floating bottom progress pill inside chapter reader:
  * prev/next arrows, live scroll progress ring, and "Mark complete" toggle.
+ * Reaching the end of the đoạn after AUTO_COMPLETE_MS on it marks it done by itself, once per visit;
+ * the toggle stays for marking early or undoing, and an undo is never overridden.
  */
 export function ChapterProgressBar(props: { view: ChapterView }) {
   const { hydrated, progress, progressFor, toggleCompleted } = useHistory();
   const { locale, t } = useLocale();
   const [scrollPct, setScrollPct] = createSignal(0);
   const [sheetOpen, setSheetOpen] = createSignal(false);
-
-  onSettled(() => {
-    const update = () => {
-      const el = document.documentElement;
-      const max = Math.max(1, el.scrollHeight - window.innerHeight);
-      setScrollPct(Math.max(0, Math.min(100, Math.round((window.scrollY / max) * 100))));
-    };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  });
 
   const canonicalSlug = createMemo(() => canonicalBookSlug(props.view.book.code) ?? props.view.book.slug);
   const itemKey = createMemo(() => chapterItemKey(canonicalSlug(), props.view.number));
@@ -97,10 +86,10 @@ export function ChapterProgressBar(props: { view: ChapterView }) {
     return !progress().some((p) => p.completed && p.completedAt !== null && localDateKey(new Date(p.completedAt)) === today);
   };
 
-  const handleToggle = () => {
+  const setCompletion = (done: boolean) => {
     const v = props.view;
     const cSlug = canonicalSlug();
-    if (!completed() && firstCompletionToday()) setSheetOpen(true);
+    if (done && firstCompletionToday()) setSheetOpen(true);
     void toggleCompleted({
       kind: "chapter",
       itemKey: chapterItemKey(cSlug, v.number),
@@ -108,12 +97,60 @@ export function ChapterProgressBar(props: { view: ChapterView }) {
       chapter: v.number,
       title: v.title,
       subtitle: `${v.book.name} ${v.number}`,
-      completed: !completed(),
+      completed: done,
     });
+  };
+
+  // This visit's auto-completion: whether the reader has reached the end, stayed long enough, and whether it
+  // already happened or the reader took it into their own hands. Reset for each đoạn.
+  let endMarker: HTMLSpanElement | undefined;
+  let visit = { reachedEnd: false, stayedLongEnough: false, settled: false };
+
+  const tryAutoComplete = () => {
+    if (visit.settled) return;
+    if (!visit.reachedEnd && endMarker) visit.reachedEnd = endMarker.getBoundingClientRect().top <= window.innerHeight;
+    if (!visit.reachedEnd || !visit.stayedLongEnough || !hydrated()) return;
+    visit.settled = true;
+    if (!completed()) setCompletion(true);
+  };
+
+  createEffect(
+    () => itemKey(),
+    () => {
+      visit = { reachedEnd: false, stayedLongEnough: false, settled: false };
+      const timer = setTimeout(() => {
+        visit.stayedLongEnough = true;
+        tryAutoComplete();
+      }, AUTO_COMPLETE_MS);
+      return () => clearTimeout(timer);
+    },
+  );
+
+  onSettled(() => {
+    const update = () => {
+      const el = document.documentElement;
+      const max = Math.max(1, el.scrollHeight - window.innerHeight);
+      setScrollPct(Math.max(0, Math.min(100, Math.round((window.scrollY / max) * 100))));
+      tryAutoComplete();
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  });
+
+  const handleToggle = () => {
+    visit.settled = true;
+    setCompletion(!completed());
   };
 
   return (
     <Show when={hydrated()}>
+      {/* Sits in the page flow right after the chapter: once it scrolls into view, the reader has reached the end. */}
+      <span ref={(el) => (endMarker = el)} aria-hidden="true" class="block h-px" />
       <div
         role="region"
         aria-label={t().chapter.progressRegionLabel}
