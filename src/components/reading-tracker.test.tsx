@@ -11,7 +11,7 @@ import { createMemoryLocalHistoryStore } from "../../lib/history/memory-adapters
 import { AuthProvider } from "./auth-context";
 import { ChapterReader } from "./chapter-reader";
 import { HistoryProvider } from "./history-context";
-import { ChapterProgressBar } from "./reading-tracker";
+import { AUTO_COMPLETE_MS, ChapterProgressBar } from "./reading-tracker";
 import { historyOf, renderStreakAt } from "./streak-fixtures";
 import { expectNoSolidWarnings } from "./diagnostics-fixtures";
 
@@ -173,5 +173,73 @@ describe("done sheet", () => {
     fireEvent.click(await view.findByRole("button", { name: "Đánh dấu xong" }));
     flush();
     expect(view.getByRole("dialog", { hidden: true }).hasAttribute("open")).toBe(false);
+  });
+});
+
+describe("auto-complete at the end of the đoạn", () => {
+  const renderBar = () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 10, 29, 9, 0));
+    const local = createMemoryLocalHistoryStore();
+    const engine = createHistoryEngine({ local });
+    const view = render(() => (
+      <HistoryProvider engine={engine}>
+        <ChapterProgressBar view={VIEW} />
+      </HistoryProvider>
+    ));
+    flush();
+    return { view, local, dialog: view.getByRole("dialog", { hidden: true }) };
+  };
+  const endAt = (top: number) =>
+    vi.spyOn(HTMLSpanElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, top, 0, 1));
+  const completedNow = (local: ReturnType<typeof createMemoryLocalHistoryStore>) =>
+    local.read().progress.some((p) => p.itemKey === "sang-the-ky/1" && p.completed);
+
+  afterEach(() => vi.restoreAllMocks());
+
+  test("a reader who reaches the end and stays marks the đoạn done without a tap, and the day's sheet opens", async () => {
+    endAt(100);
+    const { view, local, dialog } = renderBar();
+
+    await vi.advanceTimersByTimeAsync(AUTO_COMPLETE_MS - 1);
+    flush();
+    expect(completedNow(local)).toBe(false);
+
+    await vi.advanceTimersByTimeAsync(1);
+    flush();
+    expect(completedNow(local)).toBe(true);
+    expect(view.getByRole("button", { name: "✓ Đã đọc xong" }).getAttribute("aria-pressed")).toBe("true");
+    expect(dialog.hasAttribute("open")).toBe(true);
+  });
+
+  test("it waits for the reader to scroll to the end", async () => {
+    const rect = endAt(5000);
+    const { local } = renderBar();
+    await vi.advanceTimersByTimeAsync(AUTO_COMPLETE_MS);
+    flush();
+    expect(completedNow(local)).toBe(false);
+
+    rect.mockReturnValue(new DOMRect(0, 400, 0, 1));
+    window.dispatchEvent(new Event("scroll"));
+    flush();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(completedNow(local)).toBe(true);
+  });
+
+  test("an undo stays undone for the rest of the visit", async () => {
+    endAt(100);
+    const { view, local } = renderBar();
+    await vi.advanceTimersByTimeAsync(AUTO_COMPLETE_MS);
+    flush();
+    fireEvent.click(view.getByRole("button", { name: "Ở lại đoạn này" }));
+    fireEvent.click(view.getByRole("button", { name: "✓ Đã đọc xong" }));
+    flush();
+    expect(completedNow(local)).toBe(false);
+
+    window.dispatchEvent(new Event("scroll"));
+    await vi.advanceTimersByTimeAsync(AUTO_COMPLETE_MS);
+    flush();
+    expect(completedNow(local)).toBe(false);
+    view.getByRole("button", { name: "Đánh dấu xong" });
   });
 });
