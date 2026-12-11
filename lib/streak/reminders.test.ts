@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { messagesFor } from "../i18n";
-import { decideReminder, localClock, reportFor, sampleReminder, type PushRow } from "./reminders";
+import { decideReminder, localClock, reportFor, sampleReminder, zonePlace, type PushRow } from "./reminders";
 
 const row = (over: Partial<PushRow> = {}): PushRow => ({
   endpoint: "https://fcm.googleapis.com/fcm/send/abc",
@@ -82,5 +82,20 @@ describe("sampleReminder", () => {
     expect(sampleReminder({ kind: "done", days: 4, record: 4 }, "en")).toEqual({ ...en.notifyAtRisk(4), url: "/en", tag: "streak" });
     const rescue = { kind: "rescue", days: 6, record: 6, needed: 2, missed: "2026-11-28", restAvailable: true } as const;
     expect(sampleReminder(rescue, "vi")).toEqual({ ...messagesFor("vi").streak.notifyRescue(6), url: "/", tag: "streak" });
+  });
+});
+
+describe("zonePlace", () => {
+  it("needs no note in Vietnam, under either name", () => {
+    expect(zonePlace("Asia/Ho_Chi_Minh")).toBeNull();
+    expect(zonePlace("Asia/Saigon")).toBeNull();
+  });
+
+  it("names the city elsewhere, else the UTC offset", () => {
+    expect(zonePlace("America/Los_Angeles")).toBe("Los Angeles");
+    expect(zonePlace("America/Argentina/Buenos_Aires")).toBe("Buenos Aires");
+    expect(zonePlace("Asia/Bangkok")).toBe("Bangkok");
+    expect(zonePlace("UTC")).toMatch(/^GMT/);
+    expect(zonePlace("Etc/GMT-9")).toBe("GMT+9");
   });
 });

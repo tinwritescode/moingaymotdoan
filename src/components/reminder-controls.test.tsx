@@ -7,6 +7,13 @@ import { historyOf, renderStreakAt } from "./streak-fixtures";
 
 const TODAY = "2026-11-29";
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1";
+/** Puts this device on `tz`, as the browser reports it. */
+const deviceIn = (tz: string) => {
+  const resolved = Intl.DateTimeFormat.prototype.resolvedOptions;
+  vi.spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions").mockImplementation(function (this: Intl.DateTimeFormat) {
+    return { ...resolved.call(this), timeZone: tz };
+  });
+};
 const ui = () => (
   <>
     <ReminderControls />
@@ -31,6 +38,7 @@ describe("<ReminderControls />", () => {
   });
 
   test("opt in, change the hour, turn off", async () => {
+    deviceIn("Asia/Ho_Chi_Minh");
     vi.stubEnv("VITE_HISTORY_API_URL", "https://api.test");
     vi.stubEnv("VITE_VAPID_PUBLIC_KEY", "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQ");
     const fetchMock = vi.fn(async (_url: string, _init: RequestInit) => new Response(null, { status: 204 }));
@@ -50,7 +58,14 @@ describe("<ReminderControls />", () => {
     const select = await view.findByRole("combobox", { name: "Giờ nhắc" });
     expect(bodies()[0]).toEqual([
       "PUT",
-      expect.objectContaining({ remindHour: 21, streak: 3, lastReadDate: "2026-11-28", locale: "vi", subscription: json }),
+      expect.objectContaining({
+        remindHour: 21,
+        tz: "Asia/Ho_Chi_Minh",
+        streak: 3,
+        lastReadDate: "2026-11-28",
+        locale: "vi",
+        subscription: json,
+      }),
     ]);
 
     fireEvent.change(select, { target: { value: "20" } });
@@ -61,6 +76,17 @@ describe("<ReminderControls />", () => {
     await view.findByRole("button", { name: "Nhắc tôi lúc 20:00" });
     expect(bodies().at(-1)).toEqual(["DELETE", { endpoint: json.endpoint }]);
     expect(sub.unsubscribe).toHaveBeenCalled();
+  });
+
+  test("outside Vietnam, the button names the clock the hour is read on", async () => {
+    deviceIn("America/Los_Angeles");
+    vi.stubEnv("VITE_HISTORY_API_URL", "https://api.test");
+    vi.stubEnv("VITE_VAPID_PUBLIC_KEY", "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQ");
+    vi.stubGlobal("PushManager", class {});
+    vi.stubGlobal("Notification", { permission: "default", requestPermission: async () => "granted" });
+    Object.defineProperty(navigator, "serviceWorker", { configurable: true, value: { getRegistration: async () => undefined } });
+    const view = renderStreakAt(`${TODAY}T10:00:00`, historyOf(TODAY, 3, 1), ui);
+    await view.findByRole("button", { name: "Nhắc tôi lúc 21:00 giờ Los Angeles" });
   });
 
   test("the ? button shows a sample reminder on this device", async () => {

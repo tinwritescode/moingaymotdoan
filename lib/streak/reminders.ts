@@ -21,6 +21,24 @@ export type ReminderPayload = { title: string; body: string; url: string; tag: "
 
 const RESCUE_FROM_MINUTES = 8 * 60;
 
+/** Both IANA names Vietnam goes by: browsers report either. */
+const VIETNAM_ZONES = new Set(["Asia/Ho_Chi_Minh", "Asia/Saigon"]);
+
+/**
+ * Whose clock a reminder hour is read on, for a device outside Vietnam: the zone's city (America/Los_Angeles →
+ * Los Angeles), else its UTC offset (Etc/GMT-9 → GMT+9). Null in Vietnam, where the hour needs no note.
+ */
+export function zonePlace(tz: string, now = new Date()): string | null {
+  if (VIETNAM_ZONES.has(tz)) return null;
+  const [area, ...rest] = tz.split("/");
+  const city = rest.at(-1);
+  if (city && area !== "Etc") return city.replaceAll("_", " ");
+  const offset = new Intl.DateTimeFormat("en", { timeZone: tz, timeZoneName: "shortOffset" })
+    .formatToParts(now)
+    .find((p) => p.type === "timeZoneName");
+  return offset?.value ?? tz;
+}
+
 const payload = (locale: Locale, m: { title: string; body: string }): ReminderPayload => ({
   ...m,
   url: locale === "en" ? "/en" : "/",
