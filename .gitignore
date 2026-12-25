@@ -18,6 +18,12 @@ node_modules
 /apps/*/dist
 /packages/*/dist
 
+# mobile (Expo / React Native)
+/apps/mobile/.expo
+/apps/mobile/android
+/apps/mobile/ios
+/apps/mobile/web-build
+
 # misc
 .DS_Store
 *.pem

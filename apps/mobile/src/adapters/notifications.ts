@@ -1,0 +1,245 @@
+import { messagesFor, type Locale } from "@moingaymotdoan/core/i18n";
+import {
+  DEFAULT_REMIND_HOUR,
+  isRemindHour,
+  type StreakState,
+} from "@moingaymotdoan/core/streak";
+import { THEME_PALETTES } from "@moingaymotdoan/tokens/themes";
+
+export const REMINDER_CHANNEL_ID = "reading-reminders";
+export const REMINDER_ID_PREFIX = "mmdd-daily-reading-reminder";
+const SCHEDULE_HORIZON_DAYS = 7;
+
+export type ReminderPermissionStatus = "granted" | "denied" | "undetermined";
+
+export type SyncDailyReminderParams = {
+  enabled: boolean;
+  remindHour: number;
+  locale: Locale;
+  streakDays: number;
+  readToday: boolean;
+  /** Optional full streak state to surface `notifyRescue` copy when yesterday was missed. */
+  streakState?: StreakState;
+  now?: Date;
+  horizonDays?: number;
+};
+
+export type PlannedReminder = {
+  identifier: string;
+  fireDate: Date;
+  title: string;
+  body: string;
+  url: string;
+  channelId: string;
+};
+
+export type NotificationsBackend = {
+  getPermissionStatus(): Promise<ReminderPermissionStatus>;
+  ensureChannel(locale: Locale): Promise<void>;
+  cancelExisting(prefix: string): Promise<void>;
+  schedule(reminder: PlannedReminder): Promise<void>;
+};
+
+/**
+ * Pure scheduler that computes the exact upcoming local reminder times and localized copy
+ * from `@moingaymotdoan/core/i18n` & `@moingaymotdoan/core/streak`.
+ *
+ * Key rules:
+ * - When `enabled` is `false`, returns `[]` (cancels all pending reminders).
+ * - When `readToday` is `true`, skips today completely and schedules the first reminder for tomorrow at `remindHour:00`.
+ * - When `readToday` is `false` and `remindHour:00` is still ahead today, schedules today; otherwise tomorrow.
+ * - Schedules up to `horizonDays` (default 7) future daily reminders so offline users keep receiving reminders
+ *   even if they don't reopen the app for several days.
+ */
+export function computeReminderSchedule(params: SyncDailyReminderParams): PlannedReminder[] {
+  if (!params.enabled) return [];
+
+  const now = params.now ?? new Date();
+  const hour = isRemindHour(params.remindHour) ? params.remindHour : DEFAULT_REMIND_HOUR;
+  const horizon = Math.max(1, Math.min(14, params.horizonDays ?? SCHEDULE_HORIZON_DAYS));
+  const t = messagesFor(params.locale).streak;
+  const url = params.locale === "en" ? "/en" : "/";
+
+  const todayTarget = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour, 0, 0, 0);
+  const startDayOffset = params.readToday || todayTarget.getTime() <= now.getTime() ? 1 : 0;
+
+  const isRescueToday =
+    startDayOffset === 0 && !params.readToday && params.streakState?.kind === "rescue" && params.streakDays > 0;
+
+  const planned: PlannedReminder[] = [];
+  for (let i = 0; i < horizon; i++) {
+    const fireDate = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() + startDayOffset + i,
+      hour,
+      0,
+      0,
+      0,
+    );
+
+    let copy: { title: string; body: string };
+    if (i === 0) {
+      if (isRescueToday) {
+        copy = t.notifyRescue(params.streakDays);
+      } else if (params.streakDays > 0) {
+        copy = t.notifyAtRisk(params.streakDays);
+      } else {
+        copy = t.notifyStart;
+      }
+    } else if (i === 1 && params.streakDays > 0 && !isRescueToday) {
+      copy = t.notifyRescue(params.streakDays);
+    } else {
+      copy = t.notifyStart;
+    }
+
+    planned.push({
+      identifier: `${REMINDER_ID_PREFIX}-${i}`,
+      fireDate,
+      title: copy.title,
+      body: copy.body,
+      url,
+      channelId: REMINDER_CHANNEL_ID,
+    });
+  }
+
+  return planned;
+}
+
+function getNotificationsModule() {
+  return require("expo-notifications") as typeof import("expo-notifications");
+}
+
+function isAndroidPlatform(): boolean {
+  try {
+    const { Platform } = require("react-native") as typeof import("react-native");
+    return Platform.OS === "android";
+  } catch {
+    return false;
+  }
+}
+
+let handlerConfigured = false;
+
+/** Configures foreground notification display behavior once at app startup. */
+export function configureNotificationHandler(): void {
+  if (handlerConfigured) return;
+  handlerConfigured = true;
+  try {
+    const Notifications = getNotificationsModule();
+    Notifications.setNotificationHandler({
+      handleNotification: async () => ({
+        shouldShowBanner: true,
+        shouldShowList: true,
+        shouldPlaySound: true,
+        shouldSetBadge: false,
+      }),
+    });
+  } catch {
+    // Ignore in non-native environments.
+  }
+}
+
+/** Creates or updates the Android `reading-reminders` notification channel. */
+export async function ensureReminderChannelAsync(locale: Locale = "vi"): Promise<void> {
+  if (!isAndroidPlatform()) return;
+  const Notifications = getNotificationsModule();
+  const channelName = locale === "en" ? "Daily reading reminders" : "Nhắc đọc Kinh Thánh mỗi ngày";
+  await Notifications.setNotificationChannelAsync(REMINDER_CHANNEL_ID, {
+    name: channelName,
+    importance: Notifications.AndroidImportance.DEFAULT,
+    vibrationPattern: [0, 180, 120, 180],
+    lightColor: THEME_PALETTES.light.accent,
+  });
+}
+
+export async function getReminderPermissionStatusAsync(): Promise<ReminderPermissionStatus> {
+  try {
+    const Notifications = getNotificationsModule();
+    const res = await Notifications.getPermissionsAsync();
+    if (res.granted || res.status === "granted") return "granted";
+    if (res.status === "denied") return "denied";
+    return "undetermined";
+  } catch {
+    return "denied";
+  }
+}
+
+export async function requestReminderPermissionAsync(locale: Locale = "vi"): Promise<boolean> {
+  try {
+    await ensureReminderChannelAsync(locale);
+    const Notifications = getNotificationsModule();
+    const current = await Notifications.getPermissionsAsync();
+    if (current.granted) return true;
+    const requested = await Notifications.requestPermissionsAsync();
+    return requested.granted;
+  } catch {
+    return false;
+  }
+}
+
+function createNativeNotificationsBackend(): NotificationsBackend {
+  return {
+    getPermissionStatus: getReminderPermissionStatusAsync,
+    ensureChannel: ensureReminderChannelAsync,
+    async cancelExisting(prefix: string): Promise<void> {
+      const Notifications = getNotificationsModule();
+      const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+      await Promise.all(
+        scheduled
+          .filter((req) => req.identifier.startsWith(prefix))
+          .map((req) => Notifications.cancelScheduledNotificationAsync(req.identifier)),
+      );
+    },
+    async schedule(reminder: PlannedReminder): Promise<void> {
+      const Notifications = getNotificationsModule();
+      await Notifications.scheduleNotificationAsync({
+        identifier: reminder.identifier,
+        content: {
+          title: reminder.title,
+          body: reminder.body,
+          sound: "default",
+          data: { url: reminder.url, tag: "streak" },
+        },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.DATE,
+          date: reminder.fireDate,
+          channelId: reminder.channelId,
+        },
+      });
+    },
+  };
+}
+
+/**
+ * Reconciles the OS scheduled local notifications with the reader's current reminder settings and streak.
+ * Automatically cancels all reminders when disabled or permission is not granted, and shifts today's
+ * reminder to tomorrow whenever `readToday` is `true`.
+ */
+export async function syncDailyReminder(
+  params: SyncDailyReminderParams,
+  backend: NotificationsBackend = createNativeNotificationsBackend(),
+): Promise<{ scheduled: boolean; count: number; nextFireDate: Date | null }> {
+  await backend.cancelExisting(REMINDER_ID_PREFIX);
+
+  const planned = computeReminderSchedule(params);
+  if (planned.length === 0) {
+    return { scheduled: false, count: 0, nextFireDate: null };
+  }
+
+  const permission = await backend.getPermissionStatus();
+  if (permission !== "granted") {
+    return { scheduled: false, count: 0, nextFireDate: null };
+  }
+
+  await backend.ensureChannel(params.locale);
+  for (const item of planned) {
+    await backend.schedule(item);
+  }
+
+  return {
+    scheduled: true,
+    count: planned.length,
+    nextFireDate: planned[0]?.fireDate ?? null,
+  };
+}
