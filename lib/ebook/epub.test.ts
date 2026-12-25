@@ -1,4 +1,4 @@
-import { cpSync, mkdtempSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { inflateRawSync } from "node:zlib";
@@ -82,6 +82,29 @@ describe("buildEpub", () => {
     // No Old Testament book in this content, so no Cựu Ước bundle.
     expect(bundles(toc).map((b) => b.slug)).toEqual(["tat-ca", "tan-uoc"]);
   });
+
+  it("renders optional Reflection & Prayer after commentators and before full text", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ebook-refl-"));
+    cpSync(join(ROOT, "content", "phi-le-mon"), join(dir, "phi-le-mon"), { recursive: true });
+    const notePath = join(dir, "phi-le-mon", "01.md");
+    const base = readFileSync(notePath, "utf8").replace(/\n## Suy ngẫm & Cầu nguyện[\s\S]*$/, "");
+    writeFileSync(
+      notePath,
+      `${base.trimEnd()}\n\n## Suy ngẫm & Cầu nguyện\n\n**1. Bạn đang cần tha thứ ai?** Đọc lại lời Phao-lô kêu gọi (1:16).\n\n**Cầu nguyện:** Lạy Chúa, xin dạy con yêu thương. A-men.\n`,
+    );
+    const reflContent = createContent({ contentDir: dir, bibleDir: join(ROOT, "data", "bible") });
+    const bundle = bundles(reflContent.toc()).find((b) => b.slug === "tan-uoc")!;
+    const out = unzip(buildEpub({ bundle, content: reflContent, modified: "2026-11-21T00:00:00Z", fullText: true }));
+    const ch = out.find((f) => f.name === "OEBPS/text/phi-le-mon-01.xhtml")?.text ?? "";
+    const idxOpinions = ch.indexOf("<h3>Các nhà giải kinh nói gì</h3>");
+    const idxReflection = ch.indexOf("<h3>Suy ngẫm &amp; Cầu nguyện</h3>");
+    const idxFullText = ch.indexOf("<h3>Nguyên văn");
+    expect(idxOpinions).toBeGreaterThan(-1);
+    expect(idxReflection).toBeGreaterThan(idxOpinions);
+    expect(idxFullText).toBeGreaterThan(idxReflection);
+    expect(ch).toContain("<strong>Cầu nguyện:</strong>");
+    expect(ch).not.toMatch(/&(?!amp;|lt;|gt;|quot;|#)/);
+  });
 });
 
 describe("buildEpub (en)", () => {
@@ -112,5 +135,30 @@ describe("buildEpub (en)", () => {
 
   it("uses English bundle slugs for available testaments", () => {
     expect(bundles(enToc, "en").map((b) => b.slug)).toEqual(["complete", "new-testament"]);
+  });
+
+  it("renders optional English Reflection & Prayer after commentators and before full text", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ebook-refl-en-"));
+    cpSync(join(ROOT, "content-en", "philemon"), join(dir, "philemon"), { recursive: true });
+    const notePath = join(dir, "philemon", "01.md");
+    const base = readFileSync(notePath, "utf8").replace(/\n## Reflection & Prayer[\s\S]*$/, "");
+    writeFileSync(
+      notePath,
+      `${base.trimEnd()}\n\n## Reflection & Prayer\n\n**1. Whom are you called to welcome in Christ?** Re-read Paul's plea (1:16).\n\n**Prayer:** Lord, give me a reconciling heart. Amen.\n`,
+    );
+    const reflContent = createContent({ contentDir: dir, bibleDir: join(ROOT, "data", "bible-en"), locale: "en" });
+    const bundle = bundles(reflContent.toc(), "en").find((b) => b.slug === "new-testament")!;
+    const out = unzip(
+      buildEpub({ bundle, content: reflContent, modified: "2026-11-21T00:00:00Z", fullText: true, locale: "en" }),
+    );
+    const ch = out.find((f) => f.name === "OEBPS/text/philemon-01.xhtml")?.text ?? "";
+    const idxOpinions = ch.indexOf("<h3>What Commentators Say</h3>");
+    const idxReflection = ch.indexOf("<h3>Reflection &amp; Prayer</h3>");
+    const idxFullText = ch.indexOf("<h3>Full Text");
+    expect(idxOpinions).toBeGreaterThan(-1);
+    expect(idxReflection).toBeGreaterThan(idxOpinions);
+    expect(idxFullText).toBeGreaterThan(idxReflection);
+    expect(ch).toContain("<strong>Prayer:</strong>");
+    expect(ch).not.toMatch(/&(?!amp;|lt;|gt;|quot;|#)/);
   });
 });

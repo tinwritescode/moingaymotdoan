@@ -16,11 +16,11 @@ export const MOOD_GROUP_IDS = [
 
 /**
  * Bidirectional 1-to-1 mapping between canonical (Vietnamese) mood slugs and English slugs
- * for all 100 mood guides. Kept separate from full mood definitions so client code can
+ * for all 160 mood guides. Kept separate from full mood definitions so client code can
  * switch languages and resolve history links without bundling the full mood catalog.
  */
 export const MOOD_SLUG_PAIRS = [
-  // Group 1: Joy & Gratitude (12)
+  // Group 1: Joy & Gratitude (20)
   ["vui-mung", "joy"],
   ["biet-on", "gratitude"],
   ["hanh-phuc", "happiness"],
@@ -33,8 +33,16 @@ export const MOOD_SLUG_PAIRS = [
   ["kinh-ngac-truoc-tao-vat", "awe-and-wonder"],
   ["muon-ca-ngoi", "praise-and-worship"],
   ["duoc-chua-yeu", "feeling-loved-by-god"],
+  ["tet-ta-on-dau-nam", "lunar-new-year-gratitude"],
+  ["mua-giang-sinh-ky-dieu", "christmas-wonder"],
+  ["hy-vong-phuc-sinh", "easter-hope"],
+  ["don-chao-con-yeu", "welcoming-a-new-child"],
+  ["thanh-cong-va-khiem-nhuong", "humility-in-success"],
+  ["vui-trong-su-rong-rai", "joy-of-generosity"],
+  ["nghi-ngoi-ngay-sa-bat", "sabbath-rest-and-delight"],
+  ["chua-nham-loi-cau-nguyen", "answered-prayer"],
 
-  // Group 2: Sorrow, Loss & Loneliness (14)
+  // Group 2: Sorrow, Loss & Loneliness (21)
   ["buon-ba", "sadness"],
   ["co-don", "loneliness"],
   ["mat-nguoi-than", "grief-and-loss"],
@@ -49,8 +57,15 @@ export const MOOD_SLUG_PAIRS = [
   ["that-vong", "disappointment"],
   ["ton-thuong-sau-sac", "deep-hurt"],
   ["khoc-loc-dau-long", "weeping-and-lament"],
+  ["tram-cam-mua-toi-tam", "depression-and-dark-seasons"],
+  ["hiem-muon-say-thai", "infertility-and-miscarriage"],
+  ["tuong-nho-thu-sau-thuong-kho", "good-friday-reflection"],
+  ["co-don-giua-dam-dong", "loneliness-in-a-crowd"],
+  ["tiec-nuoi-thanh-xuan-va-co-hoi", "regret-and-missed-chances"],
+  ["tinh-ban-phai-nhat", "drifting-friendships"],
+  ["du-hoc-va-lap-nghiep-xu-nguoi", "living-and-studying-abroad"],
 
-  // Group 3: Anxiety, Fear & Pressure (12)
+  // Group 3: Anxiety, Fear & Pressure (20)
   ["lo-au-tuong-lai", "anxiety-about-the-future"],
   ["so-hai", "fear"],
   ["cang-thang-qua-tai", "stress-and-overwhelm"],
@@ -63,8 +78,16 @@ export const MOOD_SLUG_PAIRS = [
   ["khong-biet-cau-nguyen", "not-knowing-how-to-pray"],
   ["mat-kiem-soat", "feeling-out-of-control"],
   ["cho-doi-moi-mon", "weary-of-waiting"],
+  ["ap-luc-thi-cu-va-hoc-tap", "exam-and-academic-pressure"],
+  ["so-bo-lo-fomo", "fear-of-missing-out"],
+  ["ap-luc-tuoi-tre-va-ky-vong", "quarter-life-and-peer-pressure"],
+  ["hoi-chung-ke-mao-danh", "imposter-syndrome"],
+  ["lo-au-tin-tuc-va-the-gioi", "anxious-about-the-world"],
+  ["ngai-thay-doi-va-chuyen-cho", "fear-of-change-and-transition"],
+  ["cang-thang-ve-ngoai-hinh", "body-image-and-insecurity"],
+  ["lo-cho-nguoi-than-phuong-xa", "worrying-about-loved-ones"],
 
-  // Group 4: Anger, Conflict & Forgiveness (12)
+  // Group 4: Anger, Conflict & Forgiveness (19)
   ["tuc-gian", "anger"],
   ["cay-dang-oan-han", "bitterness-and-resentment"],
   ["bi-phan-boi", "betrayal"],
@@ -77,8 +100,15 @@ export const MOOD_SLUG_PAIRS = [
   ["chiu-bat-cong", "enduring-injustice"],
   ["mat-niem-tin-con-nguoi", "losing-trust-in-people"],
   ["doi-dien-nguoi-kho-tinh", "dealing-with-difficult-people"],
+  ["moi-truong-lam-viec-doc-hai", "toxic-workplace"],
+  ["ton-thuong-vi-hoi-thanh", "church-hurt"],
+  ["so-sanh-tren-mang-xa-hoi", "social-media-comparison"],
+  ["bi-chi-trich-va-dam-tieu", "dealing-with-criticism-and-gossip"],
+  ["kho-chiu-voi-su-cham-tre", "impatience-and-daily-irritation"],
+  ["bat-dong-quan-diem-gay-gat", "sharp-disagreements"],
+  ["buong-bo-noi-oan-cu", "releasing-old-grudges"],
 
-  // Group 5: Sin, Temptation & Repentance (10)
+  // Group 5: Sin, Temptation & Repentance (18)
   ["mac-cam-toi-loi", "guilt"],
   ["xau-ho-qua-khu", "shame-over-the-past"],
   ["dang-bi-cam-do", "facing-temptation"],
@@ -89,8 +119,16 @@ export const MOOD_SLUG_PAIRS = [
   ["noi-doi-thieu-thanh-that", "honesty-after-lying"],
   ["nguoi-lanh-xa-chua", "feeling-distant-from-god"],
   ["muon-bat-dau-lai", "repentance-and-starting-over"],
+  ["nghien-dien-thoai-mang-xa-hoi", "phone-and-social-media-addiction"],
+  ["thoi-quen-nghien-ngap", "breaking-addiction"],
+  ["chu-nghia-hoan-hao", "perfectionism"],
+  ["hay-phan-xet-nguoi-khac", "judgmental-spirit"],
+  ["chay-theo-hinh-thuc-va-khen-ngoi", "people-pleasing"],
+  ["tieu-xai-va-chu-nghia-vat-chat", "materialism-and-overspending"],
+  ["bo-be-loi-hua-va-cam-ket", "keeping-commitments"],
+  ["thieu-long-biet-on-hay-than-phien", "grumbling-and-complaining"],
 
-  // Group 6: Exhaustion, Illness & Trials (12)
+  // Group 6: Exhaustion, Illness & Trials (19)
   ["met-moi-kiet-suc", "exhaustion-and-burnout"],
   ["benh-tat-dau-don", "illness-and-pain"],
   ["cham-soc-nguoi-benh", "caring-for-the-sick"],
@@ -103,8 +141,15 @@ export const MOOD_SLUG_PAIRS = [
   ["bi-che-cuoi-vi-duc-tin", "mocked-for-your-faith"],
   ["thien-tai-bien-co", "disaster-and-crisis"],
   ["tuoi-gia-xe-chieu", "growing-older"],
+  ["kiet-suc-cong-so", "workplace-burnout"],
+  ["dau-don-man-tinh", "chronic-illness-and-pain"],
+  ["pha-san-that-bai-kinh-doanh", "business-failure-and-debt"],
+  ["kho-han-thuoc-linh", "spiritual-dryness"],
+  ["cau-nguyen-chua-duoc-nham", "unanswered-prayer"],
+  ["nghi-huu-va-mua-moi", "retirement-and-new-seasons"],
+  ["doi-dien-ca-phau-thuat", "facing-surgery-or-diagnosis"],
 
-  // Group 7: Family, Love & Relationships (14)
+  // Group 7: Family, Love & Relationships (22)
   ["yeu-thuong-hen-ho", "love-and-dating"],
   ["hon-nhan-vo-chong", "building-a-strong-marriage"],
   ["hon-nhan-ran-nut", "marriage-in-crisis"],
@@ -119,8 +164,16 @@ export const MOOD_SLUG_PAIRS = [
   ["an-ui-nguoi-dau-kho", "comforting-others"],
   ["nguoi-than-chua-tin", "unbelieving-family"],
   ["chia-ly-tien-biet", "parting-and-farewell"],
+  ["cham-soc-cha-me-gia", "caring-for-aging-parents"],
+  ["cang-thang-le-nghi-gia-dinh", "interfaith-family-tensions"],
+  ["ly-hon-hon-nhan-do-vo", "divorce-and-broken-marriage"],
+  ["chuan-bi-ket-hon", "preparing-for-marriage"],
+  ["nuoi-day-con-tuoi-teen", "raising-teenagers"],
+  ["hoa-giai-voi-cha-me", "reconciling-with-parents"],
+  ["lam-cha-me-don-than", "single-parenting"],
+  ["chung-song-voi-anh-chi-em", "sibling-and-extended-family-harmony"],
 
-  // Group 8: Work, Wisdom & Life Direction (14)
+  // Group 8: Work, Wisdom & Life Direction (21)
   ["can-su-khon-ngoan", "needing-wisdom"],
   ["tim-muc-dich-song", "finding-purpose"],
   ["chan-nan-cong-viec", "work-weariness"],
@@ -135,6 +188,13 @@ export const MOOD_SLUG_PAIRS = [
   ["thang-su-luoi-bieng", "self-discipline"],
   ["cau-nguyen-sau-sac", "deeper-prayer"],
   ["khat-khao-gan-chua", "hungering-for-god"],
+  ["bat-dau-cong-viec-moi", "starting-a-new-job"],
+  ["chia-se-duc-tin-diu-dang", "sharing-faith-gently"],
+  ["phuc-vu-tham-lang", "serving-without-recognition"],
+  ["song-toi-gian-va-tinh-gian", "simplicity-and-slowing-down"],
+  ["chon-nghe-va-on-goi", "discerning-career-and-calling"],
+  ["quyet-dinh-tai-chinh-lon", "major-financial-decisions"],
+  ["truyen-lai-gia-tri-cho-the-he-sau", "mentoring-and-legacy"],
 ] as const;
 
 const groupViToEn = new Map<string, string>(MOOD_GROUP_IDS);

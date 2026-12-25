@@ -1,6 +1,12 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { KtddDataset, ThanhCaDataset, TinDieuDataset, TvchhDataset } from "@moingaymotdoan/core/worship";
+import type {
+  HymnStoriesDataset,
+  KtddDataset,
+  ThanhCaDataset,
+  TinDieuDataset,
+  TvchhDataset,
+} from "@moingaymotdoan/core/worship";
 import { resolveRepoRoot } from "../repo-root";
 
 export * from "@moingaymotdoan/core/worship";
@@ -15,6 +21,7 @@ let thanhCaCache: ThanhCaDataset | undefined;
 let tvchhCache: TvchhDataset | undefined;
 let ktddCache: KtddDataset | undefined;
 let tinDieuCache: TinDieuDataset | undefined;
+let hymnStoriesCache: HymnStoriesDataset | undefined;
 
 export function loadThanhCa(): ThanhCaDataset {
   thanhCaCache ??= readJson<ThanhCaDataset>("thanh-ca.json");
@@ -34,4 +41,9 @@ export function loadKtdd(): KtddDataset {
 export function loadTinDieu(): TinDieuDataset {
   tinDieuCache ??= readJson<TinDieuDataset>("tin-dieu.json");
   return tinDieuCache;
+}
+
+export function loadHymnStories(): HymnStoriesDataset {
+  hymnStoriesCache ??= readJson<HymnStoriesDataset>("hymn-stories.json");
+  return hymnStoriesCache;
 }

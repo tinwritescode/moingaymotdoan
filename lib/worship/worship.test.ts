@@ -1,4 +1,7 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { BOOKS_EN, BOOKS_VI } from "@moingaymotdoan/core/content";
 import { normalizeSearch } from "@moingaymotdoan/core/moods";
 import {
   buildCreedSlides,
@@ -9,6 +12,7 @@ import {
   formatSongCopyText,
   hasProgramItem,
   isWorshipTab,
+  loadHymnStories,
   loadKtdd,
   loadThanhCa,
   loadTinDieu,
@@ -26,6 +30,60 @@ import {
 } from "./index";
 
 const VNI_MOJIBAKE_RE = /[\u00f8\u00d8\u00fb\u00db\u00ef\u00cf\u00e5\u00c5\u00e4\u00c4\u00fc\u00dc\u00eb\u00cb\u00f6\u00d6\u00f1\u00d1\u00e6\u00c6\u00ee\u00ce]/;
+
+const VI_BOOK_CODE = new Map(BOOKS_VI.map((b) => [b.name, b.code]));
+const EN_BOOK_CODE = new Map(BOOKS_EN.map((b) => [b.name, b.code]));
+EN_BOOK_CODE.set("Psalm", "PSA");
+EN_BOOK_CODE.set("Song of Songs", "SOL");
+
+const bibleChaptersCache = new Map<string, string[][]>();
+
+function getBibleChapters(code: string, lang: "vi" | "en"): string[][] {
+  const key = `${lang}:${code}`;
+  let chapters = bibleChaptersCache.get(key);
+  if (!chapters) {
+    const dir = lang === "en" ? "bible-en" : "bible";
+    const parsed = JSON.parse(
+      readFileSync(join(process.cwd(), "data", dir, `${code}.json`), "utf8"),
+    ) as { chapters: string[][] };
+    chapters = parsed.chapters;
+    bibleChaptersCache.set(key, chapters);
+  }
+  return chapters;
+}
+
+function validateCanonicalScriptureRef(ref: string | undefined, lang: "vi" | "en"): string | null {
+  if (!ref || !ref.trim()) return "empty scriptureRef";
+  const trimmed = ref.trim();
+  const m = /^(.+?)\s+(\d+):(.+)$/u.exec(trimmed);
+  if (!m) return `invalid format (expected "Book Ch:V"): "${trimmed}"`;
+  const [, bookName, chapterStr, versePart] = m;
+  const code = (lang === "en" ? EN_BOOK_CODE : VI_BOOK_CODE).get(bookName);
+  if (!code) return `non-canonical ${lang} book name "${bookName}" in "${trimmed}"`;
+
+  const chapter = Number(chapterStr);
+  const chapters = getBibleChapters(code, lang);
+  if (!Number.isInteger(chapter) || chapter < 1 || chapter > chapters.length) {
+    return `chapter ${chapter} out of range 1..${chapters.length} for ${code} in "${trimmed}"`;
+  }
+
+  const maxVerse = chapters[chapter - 1].length;
+  for (const seg of versePart.split(/\s*,\s*/)) {
+    const rm = /^(\d+)(?:[-–](\d+))?$/.exec(seg);
+    if (!rm) return `invalid verse range "${seg}" in "${trimmed}"`;
+    const v1 = Number(rm[1]);
+    const v2 = rm[2] ? Number(rm[2]) : v1;
+    if (v1 < 1 || v1 > maxVerse || v2 < 1 || v2 > maxVerse || v2 < v1) {
+      return `verse "${seg}" out of range 1..${maxVerse} for ${code} ${chapter} in "${trimmed}"`;
+    }
+  }
+
+  if (lang === "vi") {
+    if (!resolveScriptureChapterHref(trimmed, "vi")) return `resolveScriptureChapterHref(vi) returned null for "${trimmed}"`;
+    if (!resolveScriptureChapterHref(trimmed, "en")) return `resolveScriptureChapterHref(en) returned null for "${trimmed}"`;
+  }
+  return null;
+}
 
 describe("worship datasets integrity", () => {
   it("loads complete 903 Thánh Ca with categories and lyrics", () => {
@@ -57,6 +115,126 @@ describe("worship datasets integrity", () => {
     expect(td.creed.verbatimText).toContain("Tôi tin Đức Chúa Trời");
     expect(td.liturgy.lordsPrayer.verbatimText).toContain("Lạy Cha chúng con");
     expect(td.liturgy.benediction.verbatimText.length).toBeGreaterThan(20);
+  });
+
+  it("assigns valid canonical Scripture refs to all 903 Thánh Ca songs", () => {
+    const tc = loadThanhCa();
+    const errors: string[] = [];
+    const existingPreserved: Record<number, string> = {
+      1: "Khải-huyền 4:8",
+      3: "Thi-thiên 145:3",
+      41: "Thi-thiên 46:1",
+      43: "Ca-thương 3:22-23",
+      414: "Ê-xê-chi-ên 34:26",
+    };
+    for (const song of tc.songs) {
+      const err = validateCanonicalScriptureRef(song.scriptureRef, "vi");
+      if (err) errors.push(`TC ${song.number}: ${err}`);
+      if (existingPreserved[song.number]) {
+        expect(song.scriptureRef).toBe(existingPreserved[song.number]);
+      }
+    }
+    expect(errors).toEqual([]);
+    const uniqueRefs = new Set(tc.songs.map((s) => s.scriptureRef));
+    expect(uniqueRefs.size).toBeGreaterThan(300);
+  });
+
+  it("assigns non-empty categories and valid canonical Scripture refs to all 387 TVCHH songs", () => {
+    const tv = loadTvchh();
+    const errors: string[] = [];
+    const categories = new Set<string>();
+    for (const song of tv.songs) {
+      if (!song.category?.trim()) errors.push(`TVCHH ${song.number}: missing category`);
+      else categories.add(song.category.trim());
+      const err = validateCanonicalScriptureRef(song.scriptureRef, "vi");
+      if (err) errors.push(`TVCHH ${song.number}: ${err}`);
+    }
+    expect(errors).toEqual([]);
+    expect(categories.size).toBeGreaterThanOrEqual(10);
+  });
+
+  it("loads 100 bilingual Hymn Stories linked to real Thánh Ca songs with valid Scripture refs", () => {
+    const tc = loadThanhCa();
+    const tcNumbers = new Set(tc.songs.map((s) => s.number));
+    const dataset = loadHymnStories();
+    expect(dataset.stories).toHaveLength(100);
+
+    const seen = new Set<number>();
+    const errors: string[] = [];
+    for (const st of dataset.stories) {
+      if (seen.has(st.tcNumber)) errors.push(`duplicate tcNumber ${st.tcNumber}`);
+      seen.add(st.tcNumber);
+      if (!tcNumbers.has(st.tcNumber)) errors.push(`unknown tcNumber ${st.tcNumber}`);
+      if (!st.originalTitle.trim()) errors.push(`TC ${st.tcNumber}: empty originalTitle`);
+      if (!st.author.trim()) errors.push(`TC ${st.tcNumber}: empty author`);
+      if (!st.year.trim()) errors.push(`TC ${st.tcNumber}: empty year`);
+      if (!st.summary.vi.trim() || !st.summary.en.trim()) errors.push(`TC ${st.tcNumber}: empty summary`);
+      const viWords = st.story.vi.trim().split(/\s+/).filter(Boolean).length;
+      const enWords = st.story.en.trim().split(/\s+/).filter(Boolean).length;
+      if (viWords < 150 || viWords > 250) errors.push(`TC ${st.tcNumber}: VI story word count ${viWords} outside 150-250`);
+      if (enWords < 150 || enWords > 250) errors.push(`TC ${st.tcNumber}: EN story word count ${enWords} outside 150-250`);
+      const refErr = validateCanonicalScriptureRef(st.scriptureRef, "vi");
+      if (refErr) errors.push(`TC ${st.tcNumber}: ${refErr}`);
+    }
+    expect(errors).toEqual([]);
+  });
+
+  it("includes English Apostles' Creed (12 clauses) and 5 bilingual historic confessions with verified Scripture refs", () => {
+    const td = loadTinDieu();
+    expect(td.creedEn).toBeDefined();
+    expect(td.creedEn?.clauses).toHaveLength(12);
+    expect(td.creedEn?.verbatimText).toContain("I believe in God, the Father Almighty");
+
+    const refErrors: string[] = [];
+    for (const clause of td.creedEn?.clauses ?? []) {
+      expect(clause.clause.trim().length).toBeGreaterThan(0);
+      expect(clause.doctrineTitle.trim().length).toBeGreaterThan(0);
+      expect(clause.explanation.trim().length).toBeGreaterThan(20);
+      expect(clause.scriptureRefs.length).toBeGreaterThan(0);
+      for (const ref of clause.scriptureRefs) {
+        const err = validateCanonicalScriptureRef(ref, "en");
+        if (err) refErrors.push(`creedEn ${clause.id}: ${err}`);
+      }
+    }
+
+    const confessions = td.additionalConfessions ?? [];
+    expect(confessions.map((c) => c.id)).toEqual([
+      "nicene-creed",
+      "lords-prayer-study",
+      "ten-commandments",
+      "beatitudes",
+      "core-catechism",
+    ]);
+
+    for (const conf of confessions) {
+      expect(conf.title.vi.trim().length).toBeGreaterThan(0);
+      expect(conf.title.en.trim().length).toBeGreaterThan(0);
+      expect(conf.verbatimText.vi.trim().length).toBeGreaterThan(20);
+      expect(conf.verbatimText.en.trim().length).toBeGreaterThan(20);
+      expect(conf.sections.length).toBeGreaterThanOrEqual(8);
+      for (const sec of conf.sections) {
+        expect(sec.heading.vi.trim().length).toBeGreaterThan(0);
+        expect(sec.heading.en.trim().length).toBeGreaterThan(0);
+        expect(sec.text.vi.trim().length).toBeGreaterThan(0);
+        expect(sec.text.en.trim().length).toBeGreaterThan(0);
+        expect(sec.explanation.vi.trim().length).toBeGreaterThan(20);
+        expect(sec.explanation.en.trim().length).toBeGreaterThan(20);
+        expect(sec.scriptureRefs.length).toBeGreaterThan(0);
+        expect(sec.scriptureRefsEn.length).toBeGreaterThan(0);
+        for (const ref of sec.scriptureRefs) {
+          const err = validateCanonicalScriptureRef(ref, "vi");
+          if (err) refErrors.push(`${conf.id}/${sec.id} vi: ${err}`);
+        }
+        for (const ref of sec.scriptureRefsEn) {
+          const err = validateCanonicalScriptureRef(ref, "en");
+          if (err) refErrors.push(`${conf.id}/${sec.id} en: ${err}`);
+        }
+      }
+    }
+
+    const catechism = confessions.find((c) => c.id === "core-catechism");
+    expect(catechism?.sections).toHaveLength(20);
+    expect(refErrors).toEqual([]);
   });
 });
 

@@ -2,11 +2,12 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { bookByName } from "@moingaymotdoan/core/content";
+import { bookByName, findSection, plainText } from "@moingaymotdoan/core/content";
 import { createContent, type Inline } from "./index";
 
 const ROOT = join(import.meta.dirname, "..", "..");
 const bibleDir = join(ROOT, "data", "bible");
+const bibleEnDir = join(ROOT, "data", "bible-en");
 const real = createContent({ contentDir: join(ROOT, "content"), bibleDir });
 
 const GEN = bookByName("Sáng-thế Ký");
@@ -18,25 +19,28 @@ function note(parts: {
   story?: string;
   opinions?: string[];
   headings?: string[];
+  reflection?: string;
 } = {}): string {
   const {
     book = "Sáng-thế Ký",
     chapter = 1,
     story = "Chúa dựng nên trời đất (Giăng 1:1).",
     opinions = ["**Augustine** nói vậy. *(Lời Thú Tội)* <!-- tin-cay: cao | doi-chieu: chua | ly-do: rõ -->"],
-    headings = ["Câu chuyện", "Ý chính", "Ý nghĩa sâu xa", "Lưu ý", "Các nhà giải kinh nói gì"],
+    headings = parts.reflection !== undefined
+      ? ["Câu chuyện", "Ý chính", "Ý nghĩa sâu xa", "Lưu ý", "Các nhà giải kinh nói gì", "Suy ngẫm & Cầu nguyện"]
+      : ["Câu chuyện", "Ý chính", "Ý nghĩa sâu xa", "Lưu ý", "Các nhà giải kinh nói gì"],
   } = parts;
-  const bodies = [story, "Ý.", "Sâu.", "Lưu ý.", opinions.join("\n\n")];
+  const bodies = [story, "Ý.", "Sâu.", "Lưu ý.", opinions.join("\n\n"), ...(parts.reflection !== undefined ? [parts.reflection] : [])];
   return [`# ${book} ${chapter} — Thử`, ...headings.map((h, i) => `## ${h}\n\n${bodies[i] ?? ""}`)].join("\n\n");
 }
 
-function contentWith(files: Record<string, string>) {
+function contentWith(files: Record<string, string>, locale: "vi" | "en" = "vi") {
   const dir = mkdtempSync(join(tmpdir(), "ghi-chu-"));
   for (const [path, source] of Object.entries(files)) {
     mkdirSync(join(dir, path, ".."), { recursive: true });
     writeFileSync(join(dir, path), source);
   }
-  return createContent({ contentDir: dir, bibleDir });
+  return createContent({ contentDir: dir, bibleDir: locale === "en" ? bibleEnDir : bibleDir, locale });
 }
 
 function refsIn(nodes: Inline[]): string[] {
@@ -189,12 +193,65 @@ describe("kiểm tra ghi chú khi nạp", () => {
     expect(() => contentWith({ "sang-the-ky/1.md": note({ headings: swapped }) })).toThrow(/đúng thứ tự/);
     expect(() => contentWith({ "sang-the-ky/1.md": note({ headings: swapped.slice(1) }) })).toThrow(/đúng thứ tự/);
   });
+
+  it("hỗ trợ phần thứ 6 tùy chọn Suy ngẫm & Cầu nguyện (VI) và kiểm tra chỗ dẫn bên trong", () => {
+    const reflection = [
+      "**1. Điều gì khiến bạn nhớ nhất?** Hãy đọc lại câu mở đầu (1:1).",
+      "**2. Bạn sẽ áp dụng ra sao?** Hãy chia sẻ với nhóm nhỏ (Giăng 1:1).",
+      "**Cầu nguyện:** Lạy Chúa, cảm ơn Ngài. A-men.",
+    ].join("\n\n");
+    const c = contentWith({
+      "sang-the-ky/1.md": note({ reflection }),
+      "sang-the-ky/2.md": note({ chapter: 2 }),
+    });
+
+    const withRefl = c.chapter({ slug: "sang-the-ky", number: 1 });
+    expect(withRefl?.sections.map((s) => s.key)).toEqual([
+      "story",
+      "takeaways",
+      "meaning",
+      "notes",
+      "reflection",
+    ]);
+    const refl = findSection(withRefl?.sections ?? [], "reflection");
+    expect(refl?.heading).toBe("Suy ngẫm & Cầu nguyện");
+    expect(refl?.paragraphs).toHaveLength(3);
+    expect(refsIn(refl?.paragraphs[0] ?? [])).toEqual(["Sáng-thế Ký 1:1"]);
+    expect(refsIn(refl?.paragraphs[1] ?? [])).toEqual(["Giăng 1:1"]);
+    expect(plainText(refl?.paragraphs[2] ?? [])).toMatch(/^Cầu nguyện:/);
+
+    const withoutRefl = c.chapter({ slug: "sang-the-ky", number: 2 });
+    expect(withoutRefl?.sections).toHaveLength(4);
+    expect(findSection(withoutRefl?.sections ?? [], "reflection")).toBeUndefined();
+  });
+
+  it("đặt Suy ngẫm & Cầu nguyện sai vị trí hoặc chỗ dẫn hỏng bên trong sẽ báo lỗi", () => {
+    const wrongOrder = [
+      "Câu chuyện",
+      "Ý chính",
+      "Ý nghĩa sâu xa",
+      "Lưu ý",
+      "Suy ngẫm & Cầu nguyện",
+      "Các nhà giải kinh nói gì",
+    ];
+    expect(() =>
+      contentWith({
+        "sang-the-ky/1.md": note({ headings: wrongOrder, reflection: "**Cầu nguyện:** A-men." }),
+      }),
+    ).toThrow(/đúng thứ tự/);
+
+    expect(() =>
+      contentWith({
+        "sang-the-ky/1.md": note({ reflection: "**1. Hỏi?** Xem (Giăng 1:99)." }),
+      }),
+    ).toThrow(/không tồn tại/);
+  });
 });
 
 describe("English content (BSB)", () => {
   const realEn = createContent({
     contentDir: join(ROOT, "content-en"),
-    bibleDir: join(ROOT, "data", "bible-en"),
+    bibleDir: bibleEnDir,
     locale: "en",
   });
 
@@ -213,12 +270,45 @@ describe("English content (BSB)", () => {
 
   it("parses English headings, confidence comments, and low-confidence spans", () => {
     const ch = realEn.chapter({ slug: "genesis", number: 1 });
-    expect(ch?.sections.map((s) => s.heading)).toEqual([
+    expect(ch?.sections.slice(0, 4).map((s) => s.heading)).toEqual([
       "Story",
       "Key Takeaways",
       "Deeper Meaning",
       "Notes & Nuances",
     ]);
     expect(ch?.opinions.length).toBeGreaterThan(0);
+  });
+
+  it("supports optional 6th English section Reflection & Prayer and validates order/refs", () => {
+    const enWithRefl = [
+      "# Genesis 1 — Test",
+      "## Story\n\nGod made the world (1:1).",
+      "## Key Takeaways\n\n**Creator.** God speaks.",
+      "## Deeper Meaning\n\n**Word.** Christ creates (John 1:1).",
+      "## Notes & Nuances\n\n**Days.** Readers vary.",
+      "## What Commentators Say\n\n**Augustine** spoke. *(Confessions)* <!-- confidence: high | verified: no | reason: widely known -->",
+      [
+        "## Reflection & Prayer",
+        "**1. What stood out to you?** Re-read the opening verse (1:1).",
+        "**2. How will you respond this week?** Look to Christ (John 1:3).",
+        "**Prayer:** Lord, guide my steps today. Amen.",
+      ].join("\n\n"),
+    ].join("\n\n");
+
+    const c = contentWith({ "genesis/1.md": enWithRefl }, "en");
+    const ch = c.chapter({ slug: "genesis", number: 1 });
+    const refl = findSection(ch?.sections ?? [], "reflection");
+    expect(refl?.key).toBe("reflection");
+    expect(refl?.heading).toBe("Reflection & Prayer");
+    expect(refl?.paragraphs).toHaveLength(3);
+    expect(refsIn(refl?.paragraphs[0] ?? [])).toEqual(["Genesis 1:1"]);
+    expect(refsIn(refl?.paragraphs[1] ?? [])).toEqual(["John 1:3"]);
+    expect(plainText(refl?.paragraphs[2] ?? [])).toMatch(/^Prayer:/);
+
+    const wrongOrderEn = enWithRefl.replace(
+      /## What Commentators Say[\s\S]*/,
+      "## Reflection & Prayer\n\n**Prayer:** Amen.\n\n## What Commentators Say\n\n**Augustine** spoke. *(Confessions)* <!-- confidence: high | verified: no | reason: known -->",
+    );
+    expect(() => contentWith({ "genesis/1.md": wrongOrderEn }, "en")).toThrow(/exact order/);
   });
 });

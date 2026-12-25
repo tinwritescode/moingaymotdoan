@@ -291,5 +291,1724 @@
         }
       ]
     }
-  }
+  },
+  "creedEn": {
+    "title": "The Apostles' Creed",
+    "citation": "Historic Western Baptismal Symbol (Old Roman Creed, 2nd–8th c.); HTTLVN Constitution Art. 76",
+    "liturgicalNote": "The congregation stands and recites the Creed together in unison during Sunday worship as a shared confession of the historic Christian faith.",
+    "verbatimText": "I believe in God, the Father Almighty, creator of heaven and earth.\nI believe in Jesus Christ, his only Son, our Lord, who was conceived by the Holy Spirit, born of the Virgin Mary, suffered under Pontius Pilate, was crucified, died, and was buried; he descended to the dead. On the third day he rose again; he ascended into heaven, is seated at the right hand of the Father, and will come to judge the living and the dead.\nI believe in the Holy Spirit, the holy catholic Church, the communion of saints, the forgiveness of sins, the resurrection of the body, and the life everlasting. Amen.",
+    "clauses": [
+      {
+        "id": "creed-01",
+        "order": 1,
+        "trinitySection": "God the Father",
+        "clause": "I believe in God, the Father Almighty, creator of heaven and earth.",
+        "doctrineTitle": "The Triune God & Sovereign Creator",
+        "explanation": "We confess the one living, infinite, and almighty God—our loving Father and the sovereign Creator who brought heaven, earth, and all things into existence by His word.",
+        "scriptureRefs": [
+          "Genesis 1:1",
+          "1 Corinthians 8:6",
+          "Psalms 90:2"
+        ]
+      },
+      {
+        "id": "creed-02",
+        "order": 2,
+        "trinitySection": "Jesus Christ the Son",
+        "clause": "I believe in Jesus Christ, his only Son, our Lord,",
+        "doctrineTitle": "The Deity & Lordship of Jesus Christ",
+        "explanation": "Jesus is the promised Messiah (Christ), the eternal, only begotten Son who shares the full divine nature of the Father, and the risen Lord to whom believers owe joyful allegiance.",
+        "scriptureRefs": [
+          "John 1:1",
+          "John 3:16",
+          "Philippians 2:9–11"
+        ]
+      },
+      {
+        "id": "creed-03",
+        "order": 3,
+        "trinitySection": "Jesus Christ the Son",
+        "clause": "who was conceived by the Holy Spirit, born of the Virgin Mary,",
+        "doctrineTitle": "The Incarnation & Virgin Birth",
+        "explanation": "The eternal Son of God took on true human flesh without sin through the miraculous work of the Holy Spirit in the womb of the Virgin Mary, becoming fully God and fully man.",
+        "scriptureRefs": [
+          "Isaiah 7:14",
+          "Matthew 1:20–23",
+          "Luke 1:35"
+        ]
+      },
+      {
+        "id": "creed-04",
+        "order": 4,
+        "trinitySection": "Jesus Christ the Son",
+        "clause": "suffered under Pontius Pilate, was crucified, died, and was buried; he descended to the dead.",
+        "doctrineTitle": "The Passion, Atoning Death & Burial",
+        "explanation": "Under the Roman governor Pontius Pilate, Jesus genuinely suffered in history, shed His blood on the cross to bear the penalty of human sin, truly died, was buried, and entered the realm of the dead (Hades) in full solidarity with mortal humanity.",
+        "scriptureRefs": [
+          "Isaiah 53:5",
+          "1 Corinthians 15:3–4",
+          "1 Peter 2:24"
+        ]
+      },
+      {
+        "id": "creed-05",
+        "order": 5,
+        "trinitySection": "Jesus Christ the Son",
+        "clause": "On the third day he rose again;",
+        "doctrineTitle": "The Glorious Bodily Resurrection",
+        "explanation": "On the third day God raised Jesus bodily from the tomb in incorruptible glory, conquering sin and death and securing the justification and future resurrection of all who belong to Him.",
+        "scriptureRefs": [
+          "Matthew 28:5–6",
+          "Romans 4:25",
+          "1 Corinthians 15:20"
+        ]
+      },
+      {
+        "id": "creed-06",
+        "order": 6,
+        "trinitySection": "Jesus Christ the Son",
+        "clause": "he ascended into heaven, is seated at the right hand of the Father,",
+        "doctrineTitle": "The Ascension & Heavenly Intercession",
+        "explanation": "Jesus ascended visibly into heaven and took His seat of supreme authority at the Father's right hand, where He reigns over all creation and continually intercedes as our Great High Priest.",
+        "scriptureRefs": [
+          "Acts 1:9–11",
+          "Hebrews 7:25",
+          "Romans 8:34"
+        ]
+      },
+      {
+        "id": "creed-07",
+        "order": 7,
+        "trinitySection": "Jesus Christ the Son",
+        "clause": "and will come to judge the living and the dead.",
+        "doctrineTitle": "The Second Coming & Righteous Judgment",
+        "explanation": "Jesus Christ will return personally and visibly in glory to gather His Church, renew creation, and judge both the living and the dead with perfect justice and truth.",
+        "scriptureRefs": [
+          "1 Thessalonians 4:16–17",
+          "Acts 10:42",
+          "Revelation 22:12"
+        ]
+      },
+      {
+        "id": "creed-08",
+        "order": 8,
+        "trinitySection": "The Holy Spirit & the Church",
+        "clause": "I believe in the Holy Spirit,",
+        "doctrineTitle": "The Holy Spirit — Third Person of the Trinity",
+        "explanation": "The Holy Spirit is fully God, the third Person of the Trinity, who convicts the world of sin, regenerates dead hearts, indwells believers, forms Christlike holiness, and empowers the Church for witness.",
+        "scriptureRefs": [
+          "John 14:16–17",
+          "John 16:8",
+          "Acts 1:8"
+        ]
+      },
+      {
+        "id": "creed-09",
+        "order": 9,
+        "trinitySection": "The Holy Spirit & the Church",
+        "clause": "the holy catholic Church, the communion of saints,",
+        "doctrineTitle": "The Universal Church & Fellowship of Believers",
+        "explanation": "Here 'catholic' (from Greek katholikos) means 'universal': the one worldwide Church composed of all genuine believers redeemed by Christ across every nation and era, bound together in love and shared life.",
+        "scriptureRefs": [
+          "Ephesians 4:4–6",
+          "1 Corinthians 12:12–13",
+          "Acts 2:42"
+        ]
+      },
+      {
+        "id": "creed-10",
+        "order": 10,
+        "trinitySection": "The Holy Spirit & the Church",
+        "clause": "the forgiveness of sins,",
+        "doctrineTitle": "Forgiveness of Sins by Grace Through Christ",
+        "explanation": "Because Christ bore our guilt on the cross, every person who repents and trusts in Him receives complete pardon, cleansing, and peace with God by grace alone.",
+        "scriptureRefs": [
+          "Ephesians 1:7",
+          "1 John 1:9",
+          "Romans 5:1"
+        ]
+      },
+      {
+        "id": "creed-11",
+        "order": 11,
+        "trinitySection": "The Holy Spirit & the Church",
+        "clause": "the resurrection of the body,",
+        "doctrineTitle": "The Future Resurrection of the Body",
+        "explanation": "At the last day, God will raise the bodies of believers in imperishable glory, transforming our mortal frame to be like the glorious risen body of Christ.",
+        "scriptureRefs": [
+          "1 Corinthians 15:42–44",
+          "Philippians 3:20–21",
+          "John 5:28–29"
+        ]
+      },
+      {
+        "id": "creed-12",
+        "order": 12,
+        "trinitySection": "The Holy Spirit & the Church",
+        "clause": "and the life everlasting. Amen.",
+        "doctrineTitle": "Everlasting Life in God's Presence",
+        "explanation": "Christian hope culminates not in mere endless duration, but in eternal, joyful communion with the Triune God in the new heaven and new earth where sorrow and death are no more.",
+        "scriptureRefs": [
+          "John 17:3",
+          "Revelation 21:3–4",
+          "1 John 5:11–12"
+        ]
+      }
+    ]
+  },
+  "additionalConfessions": [
+    {
+      "id": "nicene-creed",
+      "title": {
+        "vi": "Tín Điều Ni-xê (381 S.C.)",
+        "en": "The Nicene Creed (381 AD)"
+      },
+      "subtitle": {
+        "vi": "Bản tuyên tín đại kết về Đức Chúa Trời Ba Ngôi và thần tánh trọn vẹn của Đấng Christ",
+        "en": "The ecumenical confession of the Triune God and the full deity of Christ"
+      },
+      "dateOrSource": {
+        "vi": "Công đồng Ni-xê (325 S.C.) & Công đồng Công-xtăng-ti-nốp (381 S.C.)",
+        "en": "First Council of Nicaea (325 AD) & First Council of Constantinople (381 AD)"
+      },
+      "introduction": {
+        "vi": "Tín Điều Ni-xê được hình thành tại Công đồng Ni-xê năm 325 S.C. nhằm bảo vệ lẽ thật Kinh Thánh rằng Chúa Jêsus là Đức Chúa Trời thật đồng bản thể với Đức Chúa Cha trước tà giáo A-ri-ớt, rồi được hoàn chỉnh tại Công đồng Công-xtăng-ti-nốp năm 381 S.C. để làm sáng tỏ thần tánh của Đức Thánh Linh. Đây là bản tuyên tín duy nhất được cả ba truyền thống lớn của Cơ Đốc giáo (Tin Lành, Công Giáo và Chính Thống Giáo) cùng thừa nhận xuyên suốt lịch sử. Lưu ý lịch sử: bản gốc năm 381 tuyên xưng Đức Thánh Linh “nhiệm xuất từ Đức Chúa Cha”; về sau các Hội Thánh Tây phương thêm cụm từ “và từ Đức Chúa Con” (Filioque) để nhấn mạnh mối liên hệ Ba Ngôi.",
+        "en": "Formulated at the Council of Nicaea (325 AD) to defend the biblical truth that Jesus Christ is truly God of the same substance as the Father against Arianism, and completed at the Council of Constantinople (381 AD) to affirm the full deity of the Holy Spirit, the Nicene Creed is the most universally recognized confession across Protestant, Catholic, and Eastern Orthodox Christianity. Historical note: the 381 Greek original confesses that the Holy Spirit 'proceeds from the Father'; Western churches later added 'and the Son' (the Filioque clause), a phrasing both historic traditions continue to discuss with respect."
+      },
+      "verbatimText": {
+        "vi": "Tôi tin một Đức Chúa Trời, là Cha Toàn Năng, Đấng dựng nên trời đất và muôn vật hữu hình cùng vô hình.\nTôi tin một Chúa là Đức Chúa Jêsus Christ, Con Độc Sanh của Đức Chúa Trời, sanh ra bởi Đức Chúa Cha trước muôn đời; Đức Chúa Trời bởi Đức Chúa Trời, Sự Sáng bởi Sự Sáng, Đức Chúa Trời thật bởi Đức Chúa Trời thật; được sanh ra chớ không phải được dựng nên, đồng bản thể với Đức Chúa Cha; nhờ Ngài muôn vật được dựng nên. Vì loài người chúng ta và vì sự cứu rỗi chúng ta, Ngài từ trời giáng thế; bởi phép Đức Thánh Linh, Ngài nhập thể trong lòng nữ đồng trinh Ma-ri và đã làm người. Vì chúng ta, Ngài chịu đóng đinh trên thập tự giá dưới thời Bôn-xơ Phi-lát, chịu thương khó và chịu chôn; đến ngày thứ ba Ngài sống lại theo lời Kinh Thánh; Ngài lên trời và ngồi bên hữu Đức Chúa Cha. Ngài sẽ lại đến trong sự vinh hiển để phán xét kẻ sống và kẻ chết; Nước Ngài sẽ vô cùng.\nTôi tin Đức Thánh Linh là Chúa và là Đấng ban sự sống, Ngài nhiệm xuất từ Đức Chúa Cha (và Đức Chúa Con); Ngài cùng Đức Chúa Cha và Đức Chúa Con đồng được tôn thờ và tôn vinh; Ngài đã dùng các đấng tiên tri mà phán dạy.\nTôi tin Hội Thánh duy nhất, thánh khiết, phổ thông và sứ đồ; tôi xưng nhận một phép Báp-têm để được tha tội; tôi trông đợi sự sống lại của kẻ chết và sự sống đời sau. A-men.",
+        "en": "We believe in one God, the Father Almighty, Maker of heaven and earth, of all things visible and invisible.\nAnd in one Lord Jesus Christ, the only-begotten Son of God, begotten of the Father before all worlds; God of God, Light of Light, very God of very God; begotten, not made, being of one substance with the Father, by whom all things were made. Who, for us and for our salvation, came down from heaven, and was incarnate by the Holy Spirit of the Virgin Mary, and was made man; and was crucified also for us under Pontius Pilate; He suffered and was buried; and the third day He rose again, according to the Scriptures; and ascended into heaven, and sits on the right hand of the Father; and He shall come again, with glory, to judge the living and the dead; whose kingdom shall have no end.\nAnd we believe in the Holy Spirit, the Lord and Giver of life; who proceeds from the Father (and the Son); who with the Father and the Son together is worshiped and glorified; who spoke by the prophets.\nAnd we believe in one holy catholic and apostolic Church. We acknowledge one baptism for the remission of sins; and we look for the resurrection of the dead, and the life of the world to come. Amen."
+      },
+      "sections": [
+        {
+          "id": "nicene-01",
+          "order": 1,
+          "heading": {
+            "vi": "Một Đức Chúa Trời Toàn Năng — Đấng Tạo Hóa",
+            "en": "One God, the Father Almighty, Creator of All"
+          },
+          "text": {
+            "vi": "Tôi tin một Đức Chúa Trời, là Cha Toàn Năng, Đấng dựng nên trời đất và muôn vật hữu hình cùng vô hình.",
+            "en": "We believe in one God, the Father Almighty, Maker of heaven and earth, of all things visible and invisible."
+          },
+          "explanation": {
+            "vi": "Cơ Đốc giáo tuyên xưng độc thần giáo chân chính: chỉ có một Đức Chúa Trời duy nhất, không có quyền lực nào ngang hàng với Ngài. Ngài tạo dựng cả thế giới vật chất hữu hình lẫn cõi thiên sứ vô hình, loại trừ nhị nguyên luận cho rằng vật chất là xấu xa.",
+            "en": "Christianity confesses strict monotheism: there is only one true God, with no rival deity. He created both the material universe and the unseen spiritual realm, refuting dualism and affirming creation's goodness."
+          },
+          "scriptureRefs": [
+            "Phục-truyền Luật-lệ Ký 6:4",
+            "Cô-lô-se 1:16",
+            "1 Cô-rinh-tô 8:6"
+          ],
+          "scriptureRefsEn": [
+            "Deuteronomy 6:4",
+            "Colossians 1:16",
+            "1 Corinthians 8:6"
+          ]
+        },
+        {
+          "id": "nicene-02",
+          "order": 2,
+          "heading": {
+            "vi": "Thần Tánh Đời Đời & Đồng Bản Thể của Đức Chúa Con",
+            "en": "The Eternal Deity & Consubstantiality of the Son"
+          },
+          "text": {
+            "vi": "Tôi tin một Chúa là Đức Chúa Jêsus Christ, Con Độc Sanh của Đức Chúa Trời, sanh ra bởi Đức Chúa Cha trước muôn đời; Đức Chúa Trời bởi Đức Chúa Trời, Sự Sáng bởi Sự Sáng, Đức Chúa Trời thật bởi Đức Chúa Trời thật; được sanh ra chớ không phải được dựng nên, đồng bản thể với Đức Chúa Cha; nhờ Ngài muôn vật được dựng nên.",
+            "en": "And in one Lord Jesus Christ, the only-begotten Son of God, begotten of the Father before all worlds; God of God, Light of Light, very God of very God; begotten, not made, being of one substance with the Father, by whom all things were made."
+          },
+          "explanation": {
+            "vi": "Đây là trọng tâm của Công đồng Ni-xê. Thuật ngữ Hy Lạp homoousios (“đồng bản thể”) bác bỏ quan điểm A-ri-ớt coi Con là tạo vật đầu tiên: Chúa Jêsus không có khởi đầu trong thời gian, không phải thụ tạo, mà hoàn toàn là Đức Chúa Trời thật cùng một bản thể với Cha.",
+            "en": "This clause stands at the heart of Nicaea. The Greek term homoousios ('of one substance') decisively rejects Arianism: Jesus is not an exalted creature with a beginning in time, but eternally begotten and fully God alongside the Father."
+          },
+          "scriptureRefs": [
+            "Giăng 1:1–3",
+            "Giăng 10:30",
+            "Hê-bơ-rơ 1:3"
+          ],
+          "scriptureRefsEn": [
+            "John 1:1–3",
+            "John 10:30",
+            "Hebrews 1:3"
+          ]
+        },
+        {
+          "id": "nicene-03",
+          "order": 3,
+          "heading": {
+            "vi": "Sự Nhập Thể Vì Sự Cứu Rỗi Chúng Ta",
+            "en": "The Incarnation for Us and Our Salvation"
+          },
+          "text": {
+            "vi": "Vì loài người chúng ta và vì sự cứu rỗi chúng ta, Ngài từ trời giáng thế; bởi phép Đức Thánh Linh, Ngài nhập thể trong lòng nữ đồng trinh Ma-ri và đã làm người.",
+            "en": "Who, for us and for our salvation, came down from heaven, and was incarnate by the Holy Spirit of the Virgin Mary, and was made man;"
+          },
+          "explanation": {
+            "vi": "Mục đích của sự Nhập Thể là tình yêu cứu chuộc (“vì chúng ta và vì sự cứu rỗi chúng ta”). Chỉ Đấng vừa là Đức Chúa Trời thật vừa là con người thật mới có thể đại diện cho nhân loại và hòa giải chúng ta với Đức Chúa Trời.",
+            "en": "The motive of the Incarnation is redemptive love ('for us and for our salvation'). Only one who is truly God and truly human could stand in our place and reconcile humanity to God."
+          },
+          "scriptureRefs": [
+            "Giăng 1:14",
+            "Phi-líp 2:6–8",
+            "Lu-ca 1:35"
+          ],
+          "scriptureRefsEn": [
+            "John 1:14",
+            "Philippians 2:6–8",
+            "Luke 1:35"
+          ]
+        },
+        {
+          "id": "nicene-04",
+          "order": 4,
+          "heading": {
+            "vi": "Thập Tự Giá, Sự Chôn & Sự Phục Sinh Theo Kinh Thánh",
+            "en": "Crucifixion, Burial & Resurrection According to the Scriptures"
+          },
+          "text": {
+            "vi": "Vì chúng ta, Ngài chịu đóng đinh trên thập tự giá dưới thời Bôn-xơ Phi-lát, chịu thương khó và chịu chôn; đến ngày thứ ba Ngài sống lại theo lời Kinh Thánh;",
+            "en": "and was crucified also for us under Pontius Pilate; He suffered and was buried; and the third day He rose again, according to the Scriptures;"
+          },
+          "explanation": {
+            "vi": "Tên tổng đốc Bôn-xơ Phi-lát neo đức tin Cơ Đốc vào lịch sử có thật, không phải thần thoại. Cái chết thế tội và sự sống lại vào ngày thứ ba của Chúa Jêsus hoàn ứng trọn vẹn lời tiên tri Cựu Ước.",
+            "en": "Naming Pontius Pilate anchors the gospel in verifiable history rather than myth. Christ's substitutionary crucifixion and third-day resurrection fulfill the redemptive promises of the Old Testament Scriptures."
+          },
+          "scriptureRefs": [
+            "1 Cô-rinh-tô 15:3–4",
+            "Ê-sai 53:5–6",
+            "Lu-ca 24:46"
+          ],
+          "scriptureRefsEn": [
+            "1 Corinthians 15:3–4",
+            "Isaiah 53:5–6",
+            "Luke 24:46"
+          ]
+        },
+        {
+          "id": "nicene-05",
+          "order": 5,
+          "heading": {
+            "vi": "Sự Thăng Thiên, Tái Lâm & Vương Quốc Đời Đời",
+            "en": "Ascension, Return in Glory & Everlasting Kingdom"
+          },
+          "text": {
+            "vi": "Ngài lên trời và ngồi bên hữu Đức Chúa Cha. Ngài sẽ lại đến trong sự vinh hiển để phán xét kẻ sống và kẻ chết; Nước Ngài sẽ vô cùng.",
+            "en": "and ascended into heaven, and sits on the right hand of the Father; and He shall come again, with glory, to judge the living and the dead; whose kingdom shall have no end."
+          },
+          "explanation": {
+            "vi": "Lịch sử nhân loại không xoay vòng vô định mà hướng về ngày Chúa Jêsus trở lại trong vinh hiển. Khác với mọi đế quốc trần gian chóng tàn, vương quốc công bình và bình an của Đấng Christ tồn tại đời đời.",
+            "en": "History moves toward a purposeful goal: the glorious return of Christ. Unlike every fleeting earthly empire, the righteous kingdom of Jesus will never end."
+          },
+          "scriptureRefs": [
+            "Đa-ni-ên 7:13–14",
+            "Lu-ca 1:32–33",
+            "Khải-huyền 11:15"
+          ],
+          "scriptureRefsEn": [
+            "Daniel 7:13–14",
+            "Luke 1:32–33",
+            "Revelation 11:15"
+          ]
+        },
+        {
+          "id": "nicene-06",
+          "order": 6,
+          "heading": {
+            "vi": "Đức Thánh Linh — Chúa & Đấng Ban Sự Sống",
+            "en": "The Holy Spirit — The Lord and Giver of Life"
+          },
+          "text": {
+            "vi": "Tôi tin Đức Thánh Linh là Chúa và là Đấng ban sự sống, Ngài nhiệm xuất từ Đức Chúa Cha (và Đức Chúa Con); Ngài cùng Đức Chúa Cha và Đức Chúa Con đồng được tôn thờ và tôn vinh; Ngài đã dùng các đấng tiên tri mà phán dạy.",
+            "en": "And we believe in the Holy Spirit, the Lord and Giver of life; who proceeds from the Father (and the Son); who with the Father and the Son together is worshiped and glorified; who spoke by the prophets."
+          },
+          "explanation": {
+            "vi": "Công đồng năm 381 mở rộng điều khoản này để khẳng định Đức Thánh Linh không chỉ là một năng lực vô ngã, mà là Ngôi Ba xứng đáng đồng nhận sự thờ phượng với Cha và Con, Đấng hà hơi Kinh Thánh và ban sự sống mới cho tâm hồn.",
+            "en": "Expanded in 381 AD, this article affirms that the Holy Spirit is not an impersonal force but a divine Person equally worthy of worship with the Father and the Son—the inspirer of Scripture and giver of spiritual life."
+          },
+          "scriptureRefs": [
+            "2 Cô-rinh-tô 3:17–18",
+            "Giăng 15:26",
+            "2 Phi-e-rơ 1:21"
+          ],
+          "scriptureRefsEn": [
+            "2 Corinthians 3:17–18",
+            "John 15:26",
+            "2 Peter 1:21"
+          ]
+        },
+        {
+          "id": "nicene-07",
+          "order": 7,
+          "heading": {
+            "vi": "Bốn Dấu Hiệu của Hội Thánh Chân Chính",
+            "en": "The Four Marks of the True Church"
+          },
+          "text": {
+            "vi": "Tôi tin Hội Thánh duy nhất, thánh khiết, phổ thông và sứ đồ;",
+            "en": "And we believe in one holy catholic and apostolic Church."
+          },
+          "explanation": {
+            "vi": "Hội Thánh là duy nhất vì có một Đầu là Đấng Christ; thánh khiết vì được biệt riêng bởi Thánh Linh; phổ thông (catholic) vì bao gồm mọi dân tộc và thời đại; và sứ đồ vì xây dựng trung tín trên nền tảng giáo huấn Kinh Thánh của các sứ đồ.",
+            "en": "The Church is one under Christ her single Head, holy as set apart by the Spirit, catholic (universal) across all nations and centuries, and apostolic as grounded in the authoritative gospel witness of the apostles."
+          },
+          "scriptureRefs": [
+            "Ê-phê-sô 2:19–20",
+            "Ê-phê-sô 4:4–6",
+            "Khải-huyền 7:9"
+          ],
+          "scriptureRefsEn": [
+            "Ephesians 2:19–20",
+            "Ephesians 4:4–6",
+            "Revelation 7:9"
+          ]
+        },
+        {
+          "id": "nicene-08",
+          "order": 8,
+          "heading": {
+            "vi": "Phép Báp-têm, Sự Phục Sinh & Sự Sống Đời Sau",
+            "en": "One Baptism, Resurrection & the World to Come"
+          },
+          "text": {
+            "vi": "tôi xưng nhận một phép Báp-têm để được tha tội; tôi trông đợi sự sống lại của kẻ chết và sự sống đời sau. A-men.",
+            "en": "We acknowledge one baptism for the remission of sins; and we look for the resurrection of the dead, and the life of the world to come. Amen."
+          },
+          "explanation": {
+            "vi": "Báp-têm là dấu ấn công khai của sự hiệp nhất với Đấng Christ trong sự chết và sống lại của Ngài, làm chứng về ơn tha tội nhờ đức tin. Bản tuyên tín khép lại trong niềm hy vọng chắc chắn về ngày phục sinh và trời mới đất mới.",
+            "en": "Baptism is the visible sign of union with Christ in His death and resurrection, sealing the gospel promise of forgiveness through faith. The creed ends looking forward in active hope to bodily resurrection and the new creation."
+          },
+          "scriptureRefs": [
+            "Rô-ma 6:3–4",
+            "1 Cô-rinh-tô 15:51–54",
+            "Khải-huyền 21:1–4"
+          ],
+          "scriptureRefsEn": [
+            "Romans 6:3–4",
+            "1 Corinthians 15:51–54",
+            "Revelation 21:1–4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lords-prayer-study",
+      "title": {
+        "vi": "Bài Cầu Nguyện Chung — Giải Nghĩa Từng Lời Xin",
+        "en": "The Lord's Prayer — Petition-by-Petition Exposition"
+      },
+      "subtitle": {
+        "vi": "Khuôn mẫu cầu nguyện Chúa Jêsus dạy các môn đồ trong Bài Giảng Trên Núi",
+        "en": "The pattern of prayer taught by Jesus in the Sermon on the Mount"
+      },
+      "dateOrSource": {
+        "vi": "Ma-thi-ơ 6:9–13 (xem thêm Lu-ca 11:2–4)",
+        "en": "Matthew 6:9–13 (cf. Luke 11:2–4)"
+      },
+      "introduction": {
+        "vi": "Khi dạy về sự cầu nguyện trong Ma-thi-ơ đoạn 6, Chúa Jêsus ban cho Hội Thánh một khuôn mẫu ngắn gọn nhưng hàm chứa toàn bộ nhịp đập của đức tin. Bài Cầu Nguyện Chung bắt đầu bằng ba lời cầu hướng về Đức Chúa Trời (Danh Cha, Nước Cha, Ý Cha), rồi mới đến ba lời cầu cho nhu cầu con người (bánh đủ ngày, sự tha thứ, sự gìn giữ khỏi cám dỗ). Lưu ý văn bản học: câu tôn vinh cuối (“Vì nước, quyền, vinh hiển...”) có trong Bản Truyền Thống 1926 và phụng vụ Hội Thánh từ rất sớm (như sách Didache đầu thế kỷ thứ 2), dù nhiều bản chép tay Hy Lạp cổ nhất kết thúc ở lời xin “cứu chúng tôi khỏi điều ác”.",
+        "en": "In Matthew 6, Jesus gives His disciples a concise yet comprehensive model for all Christian prayer. Its order reorients the heart: three God-centered petitions (His name, His kingdom, His will) precede three human-need petitions (daily bread, forgiveness, deliverance from evil). Textual note: the closing doxology ('For Yours is the kingdom...') is absent from the earliest Greek manuscripts (reflected in the BSB text below), yet has been cherished in Christian liturgy since at least the early second-century Didache and echoes 1 Chronicles 29:11."
+      },
+      "verbatimText": {
+        "vi": "“Vậy các ngươi hãy cầu như vầy: Lạy Cha chúng tôi ở trên trời; Danh Cha được thánh;\nNước Cha được đến; ý Cha được nên, ở đất như trời!\nXin cho chúng tôi hôm nay đồ ăn đủ ngày;\nXin tha tội lỗi cho chúng tôi, như chúng tôi cũng tha kẻ phạm tội nghịch cùng chúng tôi;\nXin chớ để chúng tôi bị cám dỗ, mà cứu chúng tôi khỏi điều ác! Vì nước, quyền, vinh hiển đều thuộc về Cha đời đời. A-men.” (Ma-thi-ơ 6:9–13, BTT 1926)",
+        "en": "“So then, this is how you should pray: ‘Our Father in heaven, hallowed be Your name.\nYour kingdom come, Your will be done, on earth as it is in heaven.\nGive us this day our daily bread.\nAnd forgive us our debts, as we also have forgiven our debtors.\nAnd lead us not into temptation, but deliver us from the evil one.’” (Matthew 6:9–13, BSB)\n[Historic liturgical doxology: “For Yours is the kingdom and the power and the glory forever. Amen.”]"
+      },
+      "sections": [
+        {
+          "id": "lp-01",
+          "order": 1,
+          "heading": {
+            "vi": "Lời Mở Đầu — Mối Quan Hệ Cha Con & Cộng Đồng",
+            "en": "The Address — Childlike Intimacy & Reverent Awe"
+          },
+          "text": {
+            "vi": "Lạy Cha chúng tôi ở trên trời;",
+            "en": "Our Father in heaven,"
+          },
+          "explanation": {
+            "vi": "Chữ “Cha” mời gọi ta đến với Đức Chúa Trời bằng sự thân mật của con cái nhờ Đấng Christ, còn “ở trên trời” nhắc nhở về uy nghi tối thượng của Ngài. Chữ “chúng tôi” (số nhiều) cho thấy dù cầu nguyện một mình, ta vẫn thuộc về một gia đình Hội Thánh chung.",
+            "en": "Calling God 'Father' invites childlike trust through Christ, while 'in heaven' preserves reverent awe before His sovereign majesty. Saying 'Our'—not merely 'My'—reminds us that even solitary prayer unites us with God's whole family."
+          },
+          "scriptureRefs": [
+            "Rô-ma 8:15–16",
+            "Thi-thiên 103:13",
+            "Ê-sai 66:1"
+          ],
+          "scriptureRefsEn": [
+            "Romans 8:15–16",
+            "Psalms 103:13",
+            "Isaiah 66:1"
+          ]
+        },
+        {
+          "id": "lp-02",
+          "order": 2,
+          "heading": {
+            "vi": "Lời Xin 1 — Danh Cha Được Tôn Thánh",
+            "en": "Petition 1 — Hallowed Be Your Name"
+          },
+          "text": {
+            "vi": "Danh Cha được thánh;",
+            "en": "hallowed be Your name."
+          },
+          "explanation": {
+            "vi": "“Danh” chỉ chính bản tánh và sự vinh hiển của Đức Chúa Trời. Lời cầu đầu tiên không xin điều gì cho riêng mình, mà khao khát danh Chúa được tôn kính, yêu mến và phản chiếu chân thực qua môi miệng cũng như nếp sống của Hội Thánh giữa thế gian.",
+            "en": "In Scripture, God's 'name' represents His character and reputation. Before asking anything for ourselves, we pray that God would be treasured, honored, and truthfully displayed in our worship and daily lives."
+          },
+          "scriptureRefs": [
+            "Ê-xê-chi-ên 36:23",
+            "Thi-thiên 115:1",
+            "Ma-thi-ơ 5:16"
+          ],
+          "scriptureRefsEn": [
+            "Ezekiel 36:23",
+            "Psalms 115:1",
+            "Matthew 5:16"
+          ]
+        },
+        {
+          "id": "lp-03",
+          "order": 3,
+          "heading": {
+            "vi": "Lời Xin 2 — Nước Cha Được Đến",
+            "en": "Petition 2 — Your Kingdom Come"
+          },
+          "text": {
+            "vi": "Nước Cha được đến;",
+            "en": "Your kingdom come,"
+          },
+          "explanation": {
+            "vi": "Cầu xin vương quyền cứu chuộc của Đức Chúa Trời lan rộng ngay hôm nay trong lòng người qua Tin Lành, đánh bại quyền lực bóng tối, và mong chờ ngày Chúa Jêsus tái lâm để thiết lập sự công bình trọn vẹn trên khắp đất.",
+            "en": "We pray for God's saving reign to advance today through the gospel in human hearts and communities, and we long for Christ's return when His justice and peace will fill all creation."
+          },
+          "scriptureRefs": [
+            "Mác 1:15",
+            "Rô-ma 14:17",
+            "Khải-huyền 22:20"
+          ],
+          "scriptureRefsEn": [
+            "Mark 1:15",
+            "Romans 14:17",
+            "Revelation 22:20"
+          ]
+        },
+        {
+          "id": "lp-04",
+          "order": 4,
+          "heading": {
+            "vi": "Lời Xin 3 — Ý Cha Được Nên",
+            "en": "Petition 3 — Your Will Be Done"
+          },
+          "text": {
+            "vi": "ý Cha được nên, ở đất như trời!",
+            "en": "Your will be done, on earth as it is in heaven."
+          },
+          "explanation": {
+            "vi": "Đây không phải lời cam chịu thụ động, mà là sự đầu phục vui thỏa như chính Chúa Jêsus tại vườn Ghết-sê-ma-nê. Như các thiên sứ trên trời vâng phục Chúa cách mau mắn và trọn vẹn, ta xin được vâng theo Lời Ngài ngay giữa đời sống hôm nay.",
+            "en": "This is not passive resignation, but eager surrender modeled by Jesus in Gethsemane. Just as angels obey God gladly and completely in heaven, we ask for grace to align our choices with His revealed will on earth."
+          },
+          "scriptureRefs": [
+            "Ma-thi-ơ 26:39",
+            "Thi-thiên 103:20–21",
+            "Rô-ma 12:2"
+          ],
+          "scriptureRefsEn": [
+            "Matthew 26:39",
+            "Psalms 103:20–21",
+            "Romans 12:2"
+          ]
+        },
+        {
+          "id": "lp-05",
+          "order": 5,
+          "heading": {
+            "vi": "Lời Xin 4 — Bánh Đủ Ngày",
+            "en": "Petition 4 — Give Us Our Daily Bread"
+          },
+          "text": {
+            "vi": "Xin cho chúng tôi hôm nay đồ ăn đủ ngày;",
+            "en": "Give us this day our daily bread."
+          },
+          "explanation": {
+            "vi": "Đức Chúa Trời quan tâm đến cả nhu cầu thể xác thường nhật: cơm ăn, sức khỏe, việc làm. Xin “hôm nay” và “đủ ngày” nhắc lại bài học ma-na trong đồng vắng—dạy ta biết ơn, nương cậy Chúa từng ngày, tránh cả sự lo lắng lẫn lòng tham lam.",
+            "en": "God cares deeply about ordinary physical needs—food, work, shelter, and health. Asking for 'this day' and 'daily' bread echoes the wilderness manna, cultivating daily dependence, contentment, and generosity rather than anxiety or greed."
+          },
+          "scriptureRefs": [
+            "Xuất Ê-díp-tô Ký 16:4",
+            "Châm-ngôn 30:8–9",
+            "Ma-thi-ơ 6:31–33"
+          ],
+          "scriptureRefsEn": [
+            "Exodus 16:4",
+            "Proverbs 30:8–9",
+            "Matthew 6:31–33"
+          ]
+        },
+        {
+          "id": "lp-06",
+          "order": 6,
+          "heading": {
+            "vi": "Lời Xin 5 — Ơn Tha Thứ & Lòng Tha Thứ",
+            "en": "Petition 5 — Forgive Us as We Forgive"
+          },
+          "text": {
+            "vi": "Xin tha tội lỗi cho chúng tôi, như chúng tôi cũng tha kẻ phạm tội nghịch cùng chúng tôi;",
+            "en": "And forgive us our debts, as we also have forgiven our debtors."
+          },
+          "explanation": {
+            "vi": "Tội lỗi giống như món nợ đạo đức ta không thể tự trả trước Đức Chúa Trời. Việc ta tha thứ cho người khác không phải là công đức mua lấy ơn tha tội, nhưng là bằng chứng sống động rằng tâm lòng ta thật sự đã nếm trải ân điển tha thứ của Chúa.",
+            "en": "Sin is a moral debt we can never repay to God. Our forgiving others does not earn God's pardon, yet a heart that refuses mercy shows it has not truly grasped the vastness of God's forgiveness in Christ."
+          },
+          "scriptureRefs": [
+            "Ma-thi-ơ 6:14–15",
+            "Ê-phê-sô 4:32",
+            "1 Giăng 1:9"
+          ],
+          "scriptureRefsEn": [
+            "Matthew 6:14–15",
+            "Ephesians 4:32",
+            "1 John 1:9"
+          ]
+        },
+        {
+          "id": "lp-07",
+          "order": 7,
+          "heading": {
+            "vi": "Lời Xin 6 — Gìn Giữ Khỏi Cám Dỗ & Điều Ác",
+            "en": "Petition 6 — Deliverance from Temptation & Evil"
+          },
+          "text": {
+            "vi": "Xin chớ để chúng tôi bị cám dỗ, mà cứu chúng tôi khỏi điều ác!",
+            "en": "And lead us not into temptation, but deliver us from the evil one."
+          },
+          "explanation": {
+            "vi": "Đức Chúa Trời không bao giờ xúi giục ai phạm tội (Gia-cơ 1:13), nhưng Ngài có thể cho phép thử thách xảy đến. Khi cầu nguyện câu này, ta khiêm nhường nhìn nhận sự yếu đuối của mình, xin Chúa dắt ta tránh xa cạm bẫy quá sức và giải cứu khỏi mưu chước kẻ ác.",
+            "en": "God never entices anyone to sin (James 1:13), though He permits testing. This petition expresses humble awareness of our weakness, asking God to guard our steps from overwhelming trials and rescue us from Satan's schemes."
+          },
+          "scriptureRefs": [
+            "Gia-cơ 1:13",
+            "1 Cô-rinh-tô 10:13",
+            "2 Tê-sa-lô-ni-ca 3:3"
+          ],
+          "scriptureRefsEn": [
+            "James 1:13",
+            "1 Corinthians 10:13",
+            "2 Thessalonians 3:3"
+          ]
+        },
+        {
+          "id": "lp-08",
+          "order": 8,
+          "heading": {
+            "vi": "Lời Tôn Vinh Khép Lại — Quyền Năng Thuộc Về Cha",
+            "en": "The Closing Doxology — All Glory to the Father"
+          },
+          "text": {
+            "vi": "Vì nước, quyền, vinh hiển đều thuộc về Cha đời đời. A-men.",
+            "en": "For Yours is the kingdom and the power and the glory forever. Amen."
+          },
+          "explanation": {
+            "vi": "Bắt nguồn từ lời chúc tụng của vua Đa-vít (1 Sử-ký 29:11) và hiện diện trong phụng vụ Hội Thánh từ đầu thế kỷ thứ 2, câu kết này nhắc rằng nền tảng của mọi lời cầu xin nằm ở chủ quyền, năng quyền và sự vinh hiển vĩnh cửu của Đức Chúa Trời. Chữ “A-men” có nghĩa là “Quả thật như vậy”.",
+            "en": "Echoing King David's praise in 1 Chronicles 29:11 and preserved in Christian worship since the early second century, this doxology anchors our confidence not in our eloquence, but in God's eternal reign, power, and glory. 'Amen' seals our prayer: 'Truly, let it be so.'"
+          },
+          "scriptureRefs": [
+            "1 Sử-ký 29:11",
+            "Rô-ma 11:36",
+            "Khải-huyền 5:13"
+          ],
+          "scriptureRefsEn": [
+            "1 Chronicles 29:11",
+            "Romans 11:36",
+            "Revelation 5:13"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ten-commandments",
+      "title": {
+        "vi": "Mười Điều Răn — Giải Nghĩa & Ý Nghĩa Trong Đấng Christ",
+        "en": "The Ten Commandments — Meaning & Fulfillment in Christ"
+      },
+      "subtitle": {
+        "vi": "Luật pháp đạo đức của giao ước tại núi Si-na-i và sự làm trọn trong tình yêu Đấng Christ",
+        "en": "The moral law of the Sinai covenant and its fulfillment in the love of Christ"
+      },
+      "dateOrSource": {
+        "vi": "Xuất Ê-díp-tô Ký 20:1–17 (xem thêm Phục-truyền Luật-lệ Ký 5:6–21)",
+        "en": "Exodus 20:1–17 (cf. Deuteronomy 5:6–21)"
+      },
+      "introduction": {
+        "vi": "Mười Điều Răn không phải bản danh sách điều kiện để con người lập công cứu lấy mình, mà được ban ra SAU KHI Đức Chúa Trời đã dùng ân điển giải cứu dân Y-sơ-ra-ên khỏi ách nô lệ Ê-díp-tô (câu 2). Bốn điều răn đầu hướng dẫn tình yêu kính đối với Đức Chúa Trời; sáu điều răn sau hướng dẫn tình yêu thương đối với con người. Chúa Jêsus tuyên bố Ngài đến chẳng phải để phá luật pháp nhưng để làm cho trọn (Ma-thi-ơ 5:17), tóm gọn toàn bộ luật pháp trong hai điều răn lớn là yêu Chúa hết lòng và yêu người lân cận như mình, đồng thời ban Đức Thánh Linh để viết luật pháp ấy trong lòng người tin.",
+        "en": "The Ten Commandments were never given as a ladder to earn salvation; they open with an announcement of rescuing grace—God had already delivered Israel from slavery in Egypt (v. 2). The first four commandments govern love for God; the last six govern love for neighbor. Jesus declared that He came not to abolish the Law but to fulfill it (Matthew 5:17), summarizing it in supreme love for God and neighbor, obeying it perfectly on our behalf, and writing it on believers' hearts by the Holy Spirit."
+      },
+      "verbatimText": {
+        "vi": "1 Bấy giờ, Đức Chúa Trời phán mọi lời nầy, rằng:\n2 Ta là Giê-hô-va Đức Chúa Trời ngươi, đã rút ngươi ra khỏi xứ Ê-díp-tô, là nhà nô lệ.\n3 Trước mặt ta, ngươi chớ có các thần khác.\n4 Ngươi chớ làm tượng chạm cho mình, cũng chớ làm tượng nào giống những vật trên trời cao kia, hoặc nơi đất thấp nầy, hoặc trong nước dưới đất. 5 Ngươi chớ quì lạy trước các hình tượng đó, và cũng đừng hầu việc chúng nó; vì ta là Giê-hô-va Đức Chúa Trời ngươi, tức là Đức Chúa Trời kỵ tà, hễ ai ghét ta, ta sẽ nhân tội tổ phụ phạt lại con cháu đến ba bốn đời, 6 và sẽ làm ơn đến ngàn đời cho những kẻ yêu mến ta và giữ các điều răn ta.\n7 Ngươi chớ lấy danh Giê-hô-va Đức Chúa Trời ngươi mà làm chơi, vì Đức Giê-hô-va chẳng cầm bằng vô tội kẻ nào lấy danh Ngài mà làm chơi.\n8 Hãy nhớ ngày nghỉ đặng làm nên ngày thánh. 9 Ngươi hãy làm hết công việc mình trong sáu ngày; 10 nhưng ngày thứ bảy là ngày nghỉ của Giê-hô-va Đức Chúa Trời ngươi: trong ngày đó, ngươi, con trai, con gái tôi trai tớ gái, súc vật của ngươi, hoặc khách ngoại bang ở trong nhà ngươi, đều chớ làm công việc chi hết; 11 vì trong sáu ngày Đức Giê-hô-va đã dựng nên trời, đất, biển, và muôn vật ở trong đó, qua ngày thứ bảy thì Ngài nghỉ: vậy nên Đức Giê-hô-va đã ban phước cho ngày nghỉ và làm nên ngày thánh.\n12 Hãy hiếu kính cha mẹ ngươi, hầu cho ngươi được sống lâu trên đất mà Giê-hô-va Đức Chúa Trời ngươi ban cho.\n13 Ngươi chớ giết người.\n14 Ngươi chớ phạm tội tà dâm.\n15 Ngươi chớ trộm cướp.\n16 Ngươi chớ nói chứng dối cho kẻ lân cận mình.\n17 Ngươi chớ tham nhà kẻ lân cận ngươi, cũng đừng tham vợ người, hoặc tôi trai tớ gái, bò, lừa, hay là vật chi thuộc về kẻ lân cận ngươi. (Xuất Ê-díp-tô Ký 20:1–17, BTT 1926)",
+        "en": "1 And God spoke all these words:\n2 “I am the LORD your God, who brought you out of the land of Egypt, out of the house of slavery.\n3 You shall have no other gods before Me.\n4 You shall not make for yourself an idol in the form of anything in the heavens above, on the earth below, or in the waters beneath. 5 You shall not bow down to them or worship them; for I, the LORD your God, am a jealous God, visiting the iniquity of the fathers on their children to the third and fourth generations of those who hate Me, 6 but showing loving devotion to a thousand generations of those who love Me and keep My commandments.\n7 You shall not take the name of the LORD your God in vain, for the LORD will not leave anyone unpunished who takes His name in vain.\n8 Remember the Sabbath day by keeping it holy. 9 Six days you shall labor and do all your work, 10 but the seventh day is a Sabbath to the LORD your God, on which you must not do any work—neither you, nor your son or daughter, nor your manservant or maidservant or livestock, nor the foreigner within your gates. 11 For in six days the LORD made the heavens and the earth and the sea and all that is in them, but on the seventh day He rested. Therefore the LORD blessed the Sabbath day and set it apart as holy.\n12 Honor your father and mother, so that your days may be long in the land that the LORD your God is giving you.\n13 You shall not murder.\n14 You shall not commit adultery.\n15 You shall not steal.\n16 You shall not bear false witness against your neighbor.\n17 You shall not covet your neighbor’s house. You shall not covet your neighbor’s wife, or his manservant or maidservant, or his ox or donkey, or anything that belongs to your neighbor.” (Exodus 20:1–17, BSB)"
+      },
+      "sections": [
+        {
+          "id": "tc-00",
+          "order": 0,
+          "heading": {
+            "vi": "Lời Mở Đầu — Ân Điển Đi Trước Luật Pháp",
+            "en": "Prologue — Rescuing Grace Before Law"
+          },
+          "text": {
+            "vi": "Ta là Giê-hô-va Đức Chúa Trời ngươi, đã rút ngươi ra khỏi xứ Ê-díp-tô, là nhà nô lệ.",
+            "en": "I am the LORD your God, who brought you out of the land of Egypt, out of the house of slavery."
+          },
+          "explanation": {
+            "vi": "Trước khi truyền một mệnh lệnh nào, Chúa nhắc lại hành động giải cứu của Ngài. Sự vâng phục của người tin không phải để đổi lấy tự do, mà là lời đáp trả đầy biết ơn của người đã được giải phóng trong Đấng Christ.",
+            "en": "Before issuing a single command, God announces His saving deliverance. Obedience is never the price of freedom; it is the grateful way of life for those already set free—ultimately fulfilled in Christ's greater exodus from sin."
+          },
+          "scriptureRefs": [
+            "Xuất Ê-díp-tô Ký 20:1–2",
+            "Ê-phê-sô 2:8–10"
+          ],
+          "scriptureRefsEn": [
+            "Exodus 20:1–2",
+            "Ephesians 2:8–10"
+          ]
+        },
+        {
+          "id": "tc-01",
+          "order": 1,
+          "heading": {
+            "vi": "Điều Răn Thứ Nhất — Chỉ Thờ Phượng Một Đức Chúa Trời",
+            "en": "First Commandment — Exclusive Devotion to God"
+          },
+          "text": {
+            "vi": "Trước mặt ta, ngươi chớ có các thần khác.",
+            "en": "You shall have no other gods before Me."
+          },
+          "explanation": {
+            "vi": "Đức Chúa Trời đòi hỏi vị trí tối thượng duy nhất trong tấm lòng. Trong Đấng Christ, điều răn này giải phóng ta khỏi mọi “thần giả” hiện đại như tiền bạc, danh vọng hay sự chấp nhận của người đời, để yêu Chúa hết lòng, hết linh hồn và hết trí khôn.",
+            "en": "God claims supreme, undivided loyalty. In Christ, this command frees us from modern idols—money, status, pleasure, or self—calling us to love God with all our heart, soul, and mind."
+          },
+          "scriptureRefs": [
+            "Xuất Ê-díp-tô Ký 20:3",
+            "Ma-thi-ơ 22:37–38",
+            "Ma-thi-ơ 6:24"
+          ],
+          "scriptureRefsEn": [
+            "Exodus 20:3",
+            "Matthew 22:37–38",
+            "Matthew 6:24"
+          ]
+        },
+        {
+          "id": "tc-02",
+          "order": 2,
+          "heading": {
+            "vi": "Điều Răn Thứ Hai — Không Thờ Hình Tượng",
+            "en": "Second Commandment — Worship God in Spirit and Truth"
+          },
+          "text": {
+            "vi": "Ngươi chớ làm tượng chạm cho mình... Ngươi chớ quì lạy trước các hình tượng đó, và cũng đừng hầu việc chúng nó.",
+            "en": "You shall not make for yourself an idol... You shall not bow down to them or worship them."
+          },
+          "explanation": {
+            "vi": "Không một hình tượng vật chất nào có thể thu gọn Đấng vô hạn hay điều khiển Ngài. Trong Tân Ước, chính Chúa Jêsus là “hình ảnh của Đức Chúa Trời không thấy được” (Cô-lô-se 1:15), và chúng ta thờ phượng Cha bằng tâm thần và lẽ thật.",
+            "en": "No carved image can capture or domesticate the infinite Creator. In the New Testament, Jesus Himself is 'the image of the invisible God' (Colossians 1:15), and we worship the Father in spirit and in truth."
+          },
+          "scriptureRefs": [
+            "Xuất Ê-díp-tô Ký 20:4–6",
+            "Giăng 4:24",
+            "Cô-lô-se 1:15"
+          ],
+          "scriptureRefsEn": [
+            "Exodus 20:4–6",
+            "John 4:24",
+            "Colossians 1:15"
+          ]
+        },
+        {
+          "id": "tc-03",
+          "order": 3,
+          "heading": {
+            "vi": "Điều Răn Thứ Ba — Tôn Kính Danh Thánh Chúa",
+            "en": "Third Commandment — Honor the Name of the Lord"
+          },
+          "text": {
+            "vi": "Ngươi chớ lấy danh Giê-hô-va Đức Chúa Trời ngươi mà làm chơi.",
+            "en": "You shall not take the name of the LORD your God in vain."
+          },
+          "explanation": {
+            "vi": "Điều răn này không chỉ cấm thề thốt hay gọi danh Chúa cách bất kính, mà còn cảnh tỉnh việc mang danh Cơ Đốc nhân nhưng sống giả hình. Trong Đấng Christ, mọi lời nói và việc làm của ta được kêu gọi để làm rạng danh Ngài.",
+            "en": "Beyond prohibiting profanity or careless oaths, this command warns against bearing God's name hypocritically. Believers who bear the name of Christ are called to speak and live in a way that honors Him."
+          },
+          "scriptureRefs": [
+            "Xuất Ê-díp-tô Ký 20:7",
+            "Cô-lô-se 3:17",
+            "Ma-thi-ơ 5:33–37"
+          ],
+          "scriptureRefsEn": [
+            "Exodus 20:7",
+            "Colossians 3:17",
+            "Matthew 5:33–37"
+          ]
+        },
+        {
+          "id": "tc-04",
+          "order": 4,
+          "heading": {
+            "vi": "Điều Răn Thứ Tư — Nhớ Ngày Nghỉ Để Nên Thánh",
+            "en": "Fourth Commandment — Sabbath Rest & Worship"
+          },
+          "text": {
+            "vi": "Hãy nhớ ngày nghỉ đặng làm nên ngày thánh.",
+            "en": "Remember the Sabbath day by keeping it holy."
+          },
+          "explanation": {
+            "vi": "Ngày Sa-bát là món quà yêu thương dạy con người dừng guồng quay lao lực để thờ phượng Đấng Tạo Hóa và nghỉ ngơi tin cậy. Trong Tân Ước, Chúa Jêsus là sự yên nghỉ thật của linh hồn (Ma-thi-ơ 11:28; Hê-bơ-rơ 4:9–10), và Hội Thánh nhóm lại thờ phượng vào Ngày Của Chúa (Chúa Nhật) kỷ niệm sự phục sinh của Ngài.",
+            "en": "The Sabbath is God's gracious gift rescuing humanity from endless toil into worship and trust. In the New Covenant, Christ Himself is our true rest (Matthew 11:28; Hebrews 4:9–10), and the Church gathers on the Lord's Day (Sunday) celebrating His resurrection."
+          },
+          "scriptureRefs": [
+            "Xuất Ê-díp-tô Ký 20:8–11",
+            "Mác 2:27–28",
+            "Hê-bơ-rơ 4:9–10"
+          ],
+          "scriptureRefsEn": [
+            "Exodus 20:8–11",
+            "Mark 2:27–28",
+            "Hebrews 4:9–10"
+          ]
+        },
+        {
+          "id": "tc-05",
+          "order": 5,
+          "heading": {
+            "vi": "Điều Răn Thứ Năm — Hiếu Kính Cha Mẹ",
+            "en": "Fifth Commandment — Honor Father and Mother"
+          },
+          "text": {
+            "vi": "Hãy hiếu kính cha mẹ ngươi, hầu cho ngươi được sống lâu trên đất mà Giê-hô-va Đức Chúa Trời ngươi ban cho.",
+            "en": "Honor your father and mother, so that your days may be long in the land that the LORD your God is giving you."
+          },
+          "explanation": {
+            "vi": "Sứ đồ Phao-lô gọi đây là “điều răn thứ nhất có một lời hứa kèm theo” (Ê-phê-sô 6:2). Gia đình là nền tảng xã hội; hiếu kính bao gồm sự vâng lời thuở nhỏ và lòng tôn trọng, phụng dưỡng cha mẹ lúc tuổi già, phản chiếu gương Chúa Jêsus trên thập tự giá vẫn lo cho mẹ mình.",
+            "en": "Paul notes this is 'the first commandment with a promise' (Ephesians 6:2). Honoring parents begins with childhood obedience and matures into lifelong respect and practical care—modeled even by Jesus from the cross as He cared for Mary."
+          },
+          "scriptureRefs": [
+            "Xuất Ê-díp-tô Ký 20:12",
+            "Ê-phê-sô 6:1–3",
+            "Giăng 19:26–27"
+          ],
+          "scriptureRefsEn": [
+            "Exodus 20:12",
+            "Ephesians 6:1–3",
+            "John 19:26–27"
+          ]
+        },
+        {
+          "id": "tc-06",
+          "order": 6,
+          "heading": {
+            "vi": "Điều Răn Thứ Sáu — Tôn Trọng Sự Sống Con Người",
+            "en": "Sixth Commandment — Sacredness of Human Life"
+          },
+          "text": {
+            "vi": "Ngươi chớ giết người.",
+            "en": "You shall not murder."
+          },
+          "explanation": {
+            "vi": "Mọi sinh mạng con người đều quý giá vì được dựng nên theo hình ảnh Đức Chúa Trời (Sáng-thế Ký 9:6). Trong Bài Giảng Trên Núi, Chúa Jêsus chỉ ra tận gốc rễ của tội giết người là cơn giận dữ, khinh miệt và hận thù trong lòng, kêu gọi ta chủ động hòa giải và bảo vệ sự sống.",
+            "en": "Every human life is sacred because every person bears God's image (Genesis 9:6). Jesus traced murder to its root in anger, contempt, and hatred (Matthew 5:21–24), calling His followers to seek reconciliation and actively cherish human life."
+          },
+          "scriptureRefs": [
+            "Xuất Ê-díp-tô Ký 20:13",
+            "Ma-thi-ơ 5:21–24",
+            "1 Giăng 3:15"
+          ],
+          "scriptureRefsEn": [
+            "Exodus 20:13",
+            "Matthew 5:21–24",
+            "1 John 3:15"
+          ]
+        },
+        {
+          "id": "tc-07",
+          "order": 7,
+          "heading": {
+            "vi": "Điều Răn Thứ Bảy — Giữ Sự Chung Thủy & Thanh Sạch",
+            "en": "Seventh Commandment — Marital Faithfulness & Purity"
+          },
+          "text": {
+            "vi": "Ngươi chớ phạm tội tà dâm.",
+            "en": "You shall not commit adultery."
+          },
+          "explanation": {
+            "vi": "Hôn nhân là giao ước thiêng liêng phản chiếu tình yêu chung thủy giữa Đấng Christ và Hội Thánh (Ê-phê-sô 5:31–32). Chúa Jêsus mở rộng điều răn này đến tận sự trong sạch trong tư tưởng và ánh nhìn (Ma-thi-ơ 5:27–28), tôn quý thân thể như đền thờ của Đức Thánh Linh.",
+            "en": "Marriage is a sacred covenant picturing Christ's faithful love for His Church (Ephesians 5:31–32). Jesus extended this command to purity of thought and gaze (Matthew 5:27–28), honoring our bodies as temples of the Holy Spirit."
+          },
+          "scriptureRefs": [
+            "Xuất Ê-díp-tô Ký 20:14",
+            "Ma-thi-ơ 5:27–28",
+            "Hê-bơ-rơ 13:4"
+          ],
+          "scriptureRefsEn": [
+            "Exodus 20:14",
+            "Matthew 5:27–28",
+            "Hebrews 13:4"
+          ]
+        },
+        {
+          "id": "tc-08",
+          "order": 8,
+          "heading": {
+            "vi": "Điều Răn Thứ Tám — Chính Trực & Rộng Rãi",
+            "en": "Eighth Commandment — Honesty, Stewardship & Generosity"
+          },
+          "text": {
+            "vi": "Ngươi chớ trộm cướp.",
+            "en": "You shall not steal."
+          },
+          "explanation": {
+            "vi": "Điều răn này bảo vệ quyền sở hữu chính đáng, nghiêm cấm gian lận, bóc lột hay chiếm đoạt mồ hôi công sức của người khác. Trong Đấng Christ, người tin không chỉ thôi lấy của người mà còn siêng năng lao động lương thiện để có thể chia sẻ với kẻ thiếu thốn.",
+            "en": "This command protects lawful property and forbids fraud, exploitation, and unfair gain. In Christ, we move beyond merely refraining from theft to working honestly so we may share generously with those in need."
+          },
+          "scriptureRefs": [
+            "Xuất Ê-díp-tô Ký 20:15",
+            "Ê-phê-sô 4:28",
+            "Lu-ca 19:8"
+          ],
+          "scriptureRefsEn": [
+            "Exodus 20:15",
+            "Ephesians 4:28",
+            "Luke 19:8"
+          ]
+        },
+        {
+          "id": "tc-09",
+          "order": 9,
+          "heading": {
+            "vi": "Điều Răn Thứ Chín — Trung Thực & Bảo Vệ Danh Dự Người Khác",
+            "en": "Ninth Commandment — Truthfulness & Protecting Reputation"
+          },
+          "text": {
+            "vi": "Ngươi chớ nói chứng dối cho kẻ lân cận mình.",
+            "en": "You shall not bear false witness against your neighbor."
+          },
+          "explanation": {
+            "vi": "Đức Chúa Trời là Đấng chân thật, nên Ngài gớm ghiếc sự vu khống, nói hành, bóp méo sự thật và lan truyền tin đồn làm tổn hại danh dự người lân cận. Trong Chúa Jêsus—Đấng là Lẽ Thật—ta được kêu gọi nói sự thật trong tình yêu thương.",
+            "en": "Because God is truth, He hates slander, gossip, deception, and careless words that ruin another's reputation. Following Jesus—who is the Truth—means speaking honestly with love and defending our neighbor's good name."
+          },
+          "scriptureRefs": [
+            "Xuất Ê-díp-tô Ký 20:16",
+            "Ê-phê-sô 4:25",
+            "Châm-ngôn 12:22"
+          ],
+          "scriptureRefsEn": [
+            "Exodus 20:16",
+            "Ephesians 4:25",
+            "Proverbs 12:22"
+          ]
+        },
+        {
+          "id": "tc-10",
+          "order": 10,
+          "heading": {
+            "vi": "Điều Răn Thứ Mười — Biết Đủ & Giữ Lòng Trong Sạch",
+            "en": "Tenth Commandment — Contentment of the Heart"
+          },
+          "text": {
+            "vi": "Ngươi chớ tham nhà kẻ lân cận ngươi... hay là vật chi thuộc về kẻ lân cận ngươi.",
+            "en": "You shall not covet your neighbor’s house... or anything that belongs to your neighbor."
+          },
+          "explanation": {
+            "vi": "Điều răn cuối cùng chạm thẳng vào động cơ kín giấu trong tâm hồn, nơi không tòa án trần gian nào thấy được—như sứ đồ Phao-lô từng thú nhận (Rô-ma 7:7). Khi nhận biết chính Đấng Christ là cơ nghiệp thỏa lòng duy nhất, ta được tự do khỏi ghen tị và học bí quyết thỏa lòng.",
+            "en": "The final command probes the hidden desires of the heart where human courts cannot see—exposing our need for grace (Romans 7:7). Finding our deepest satisfaction in Christ frees us from envy and teaches lasting contentment."
+          },
+          "scriptureRefs": [
+            "Xuất Ê-díp-tô Ký 20:17",
+            "Rô-ma 7:7",
+            "Phi-líp 4:11–12"
+          ],
+          "scriptureRefsEn": [
+            "Exodus 20:17",
+            "Romans 7:7",
+            "Philippians 4:11–12"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "beatitudes",
+      "title": {
+        "vi": "Tám Phước Lành Trên Núi",
+        "en": "The Beatitudes"
+      },
+      "subtitle": {
+        "vi": "Chân dung tâm linh của công dân Nước Trời trong Bài Giảng Trên Núi",
+        "en": "The spiritual portrait of citizens of God's kingdom from the Sermon on the Mount"
+      },
+      "dateOrSource": {
+        "vi": "Ma-thi-ơ 5:3–12",
+        "en": "Matthew 5:3–12"
+      },
+      "introduction": {
+        "vi": "Mở đầu Bài Giảng Trên Núi, Chúa Jêsus công bố tám lời chúc phước làm đảo ngược hoàn toàn thước đo thành công của thế gian. Từ “phước” (Hy Lạp: makarios) không chỉ là cảm xúc vui thoáng qua theo hoàn cảnh, mà là trạng thái phước hạnh sâu bền của người được Đức Chúa Trời đoái thương và sống dưới vương quyền Ngài. Tám phước lành không mô tả tám hạng người tách biệt, mà khắc họa chân dung toàn diện của người môn đồ được Thánh Linh biến đổi—mà chính Chúa Jêsus đã sống trọn vẹn trước hết.",
+        "en": "Opening the Sermon on the Mount, Jesus pronounces eight blessings that turn the world's values upside down. 'Blessed' (Greek makarios) denotes more than fleeting happiness: it describes the deep, unshakable flourishing of those who stand under God's favor and reign. Rather than eight separate personality types, the Beatitudes form one composite portrait of every Spirit-renewed disciple—a character embodied perfectly by Jesus Himself."
+      },
+      "verbatimText": {
+        "vi": "3 Phước cho những kẻ có lòng khó khăn, vì nước thiên đàng là của những kẻ ấy!\n4 Phước cho những kẻ than khóc, vì sẽ được yên ủi!\n5 Phước cho những kẻ nhu mì, vì sẽ hưởng được đất!\n6 Phước cho những kẻ đói khát sự công bình, vì sẽ được no đủ!\n7 Phước cho những kẻ hay thương xót, vì sẽ được thương xót!\n8 Phước cho những kẻ có lòng trong sạch, vì sẽ thấy Đức Chúa Trời!\n9 Phước cho những kẻ làm cho người hòa thuận, vì sẽ được gọi là con Đức Chúa Trời!\n10 Phước cho những kẻ chịu bắt bớ vì sự công bình, vì nước thiên đàng là của những kẻ ấy!\n11 Khi nào vì cớ ta mà người ta mắng nhiếc, bắt bớ, và lấy mọi điều dữ nói vu cho các ngươi, thì các ngươi sẽ được phước. 12 Hãy vui vẻ, và nức lòng mừng rỡ, vì phần thưởng các ngươi ở trên trời sẽ lớn lắm; bởi vì người ta cũng từng bắt bớ các đấng tiên tri trước các ngươi như vậy. (Ma-thi-ơ 5:3–12, BTT 1926)",
+        "en": "3 “Blessed are the poor in spirit, for theirs is the kingdom of heaven.\n4 Blessed are those who mourn, for they will be comforted.\n5 Blessed are the meek, for they will inherit the earth.\n6 Blessed are those who hunger and thirst for righteousness, for they will be filled.\n7 Blessed are the merciful, for they will be shown mercy.\n8 Blessed are the pure in heart, for they will see God.\n9 Blessed are the peacemakers, for they will be called sons of God.\n10 Blessed are those who are persecuted because of righteousness, for theirs is the kingdom of heaven.\n11 Blessed are you when people insult you, persecute you, and falsely say all kinds of evil against you because of Me. 12 Rejoice and be glad, because great is your reward in heaven; for in the same way they persecuted the prophets before you.” (Matthew 5:3–12, BSB)"
+      },
+      "sections": [
+        {
+          "id": "beat-01",
+          "order": 1,
+          "heading": {
+            "vi": "Phước 1 — Lòng Khó Khăn (Khiêm Nhường Tâm Linh)",
+            "en": "Beatitude 1 — The Poor in Spirit"
+          },
+          "text": {
+            "vi": "Phước cho những kẻ có lòng khó khăn, vì nước thiên đàng là của những kẻ ấy!",
+            "en": "Blessed are the poor in spirit, for theirs is the kingdom of heaven."
+          },
+          "explanation": {
+            "vi": "“Lòng khó khăn” là nhận thức chân thật rằng trước Đức Chúa Trời thánh khiết, mình hoàn toàn trắng tay về phương diện thuộc linh, không có công đức riêng để khoe mình. Chính bàn tay mở rộng trong sự khiêm nhường ấy mới sẵn sàng tiếp nhận Nước Trời như món quà ân điển.",
+            "en": "To be 'poor in spirit' is to recognize our complete spiritual bankruptcy before a holy God, abandoning self-righteous pride. Only empty hands of humility are ready to receive the kingdom of heaven as pure grace."
+          },
+          "scriptureRefs": [
+            "Ma-thi-ơ 5:3",
+            "Ê-sai 57:15",
+            "Lu-ca 18:13–14"
+          ],
+          "scriptureRefsEn": [
+            "Matthew 5:3",
+            "Isaiah 57:15",
+            "Luke 18:13–14"
+          ]
+        },
+        {
+          "id": "beat-02",
+          "order": 2,
+          "heading": {
+            "vi": "Phước 2 — Kẻ Than Khóc",
+            "en": "Beatitude 2 — Those Who Mourn"
+          },
+          "text": {
+            "vi": "Phước cho những kẻ than khóc, vì sẽ được yên ủi!",
+            "en": "Blessed are those who mourn, for they will be comforted."
+          },
+          "explanation": {
+            "vi": "Đây là nỗi đau buồn thánh khiết trước tội lỗi của chính mình và sự đổ vỡ của thế gian, đồng thời bao hàm những giọt nước mắt đau thương dâng lên Chúa. Đức Chúa Trời hứa chính Ngài sẽ an ủi họ hôm nay bằng ơn tha thứ và lau sạch mọi giọt lệ trong cõi đời đời.",
+            "en": "This speaks first of godly sorrow over personal sin and the world's brokenness, while embracing every grief brought honestly to God. The Lord promises real comfort now through forgiveness and final healing when every tear is wiped away."
+          },
+          "scriptureRefs": [
+            "Ma-thi-ơ 5:4",
+            "Ê-sai 61:1–3",
+            "Khải-huyền 21:4"
+          ],
+          "scriptureRefsEn": [
+            "Matthew 5:4",
+            "Isaiah 61:1–3",
+            "Revelation 21:4"
+          ]
+        },
+        {
+          "id": "beat-03",
+          "order": 3,
+          "heading": {
+            "vi": "Phước 3 — Kẻ Nhu Mì",
+            "en": "Beatitude 3 — The Meek"
+          },
+          "text": {
+            "vi": "Phước cho những kẻ nhu mì, vì sẽ hưởng được đất!",
+            "en": "Blessed are the meek, for they will inherit the earth."
+          },
+          "explanation": {
+            "vi": "Nhu mì không phải là nhu nhược hay hèn nhát, mà là sức mạnh được đặt dưới quyền tể trị của Đức Chúa Trời—sẵn sàng từ bỏ tranh giành, trả thù vì tin cậy Cha chăm lo. Như Thi-thiên 37:11 từng hứa, không phải kẻ bạo ngược mà chính người nhu mì mới thừa hưởng đất mới.",
+            "en": "Meekness is not weakness; it is strength surrendered under God's control—gentleness that refuses harsh self-assertion because it trusts God's care. Echoing Psalm 37:11, the renewed earth belongs not to the ruthless, but to the gentle."
+          },
+          "scriptureRefs": [
+            "Ma-thi-ơ 5:5",
+            "Thi-thiên 37:11",
+            "Ma-thi-ơ 11:29"
+          ],
+          "scriptureRefsEn": [
+            "Matthew 5:5",
+            "Psalms 37:11",
+            "Matthew 11:29"
+          ]
+        },
+        {
+          "id": "beat-04",
+          "order": 4,
+          "heading": {
+            "vi": "Phước 4 — Đói Khát Sự Công Bình",
+            "en": "Beatitude 4 — Hungering & Thirsting for Righteousness"
+          },
+          "text": {
+            "vi": "Phước cho những kẻ đói khát sự công bình, vì sẽ được no đủ!",
+            "en": "Blessed are those who hunger and thirst for righteousness, for they will be filled."
+          },
+          "explanation": {
+            "vi": "Chúa Jêsus ví lòng khao khát sự ngay thẳng với cơn đói khát sinh tồn. Người tin mong mỏi cả sự công bình trong mối tương giao với Chúa lẫn công lý thật trong xã hội; và Đức Chúa Trời hứa sẽ làm cho họ no thỏa tràn đầy trong Đấng Christ.",
+            "en": "Jesus compares longing for righteousness to physical hunger and thirst—an urgent, daily craving for both right standing with God and moral integrity in life and society. God Himself promises to satisfy that longing fully in Christ."
+          },
+          "scriptureRefs": [
+            "Ma-thi-ơ 5:6",
+            "Thi-thiên 42:1–2",
+            "Phi-líp 3:8–9"
+          ],
+          "scriptureRefsEn": [
+            "Matthew 5:6",
+            "Psalms 42:1–2",
+            "Philippians 3:8–9"
+          ]
+        },
+        {
+          "id": "beat-05",
+          "order": 5,
+          "heading": {
+            "vi": "Phước 5 — Kẻ Hay Thương Xót",
+            "en": "Beatitude 5 — The Merciful"
+          },
+          "text": {
+            "vi": "Phước cho những kẻ hay thương xót, vì sẽ được thương xót!",
+            "en": "Blessed are the merciful, for they will be shown mercy."
+          },
+          "explanation": {
+            "vi": "Lòng thương xót là tình yêu hành động: sẵn lòng tha thứ cho người sai phạm và đưa tay nâng đỡ kẻ khốn cùng. Người đã nhận được biển cả thương xót từ Đấng Christ tất yếu sẽ chảy ra dòng suối thương xót cho tha nhân.",
+            "en": "Mercy is compassion in action—forgiving those who fail us and stepping toward those who suffer. Those who have truly received God's boundless mercy in Christ become channels of mercy to others."
+          },
+          "scriptureRefs": [
+            "Ma-thi-ơ 5:7",
+            "Lu-ca 6:36",
+            "Gia-cơ 2:13"
+          ],
+          "scriptureRefsEn": [
+            "Matthew 5:7",
+            "Luke 6:36",
+            "James 2:13"
+          ]
+        },
+        {
+          "id": "beat-06",
+          "order": 6,
+          "heading": {
+            "vi": "Phước 6 — Lòng Trong Sạch",
+            "en": "Beatitude 6 — The Pure in Heart"
+          },
+          "text": {
+            "vi": "Phước cho những kẻ có lòng trong sạch, vì sẽ thấy Đức Chúa Trời!",
+            "en": "Blessed are the pure in heart, for they will see God."
+          },
+          "explanation": {
+            "vi": "“Lòng trong sạch” vừa có nghĩa là tâm hồn được huyết Chúa tẩy sạch khỏi ô uế, vừa mang ý nghĩa tấm lòng nguyên vẹn, không hai lòng hay giả hình. Phần thưởng lớn lao nhất của con người là được chiêm ngưỡng Đức Chúa Trời bằng mắt đức tin hôm nay và diện đối diện trong cõi vinh hiển.",
+            "en": "Purity of heart means both moral cleansing through Christ and undivided singleness of devotion—freedom from hypocrisy. Its reward is the highest joy imaginable: knowing God intimately now and beholding His face forever."
+          },
+          "scriptureRefs": [
+            "Ma-thi-ơ 5:8",
+            "Thi-thiên 24:3–4",
+            "1 Giăng 3:2–3"
+          ],
+          "scriptureRefsEn": [
+            "Matthew 5:8",
+            "Psalms 24:3–4",
+            "1 John 3:2–3"
+          ]
+        },
+        {
+          "id": "beat-07",
+          "order": 7,
+          "heading": {
+            "vi": "Phước 7 — Kẻ Làm Cho Người Hòa Thuận",
+            "en": "Beatitude 7 — The Peacemakers"
+          },
+          "text": {
+            "vi": "Phước cho những kẻ làm cho người hòa thuận, vì sẽ được gọi là con Đức Chúa Trời!",
+            "en": "Blessed are the peacemakers, for they will be called sons of God."
+          },
+          "explanation": {
+            "vi": "Người xây dựng hòa bình không lảng tránh xung đột bằng sự im lặng giả tạo, mà can đảm hàn gắn rạn nứt bằng lẽ thật và tình yêu, đồng thời đem Tin Lành hòa giải giữa con người với Đức Chúa Trời. Khi làm vậy, họ mang nét giống hệt Đức Chúa Cha—Đức Chúa Trời của sự bình an.",
+            "en": "Peacemakers do not merely avoid conflict; they actively build reconciliation through truth, humility, and the gospel that reconciles sinners to God. In doing so, they bear the family likeness of the God of peace."
+          },
+          "scriptureRefs": [
+            "Ma-thi-ơ 5:9",
+            "Rô-ma 12:18",
+            "2 Cô-rinh-tô 5:18–19"
+          ],
+          "scriptureRefsEn": [
+            "Matthew 5:9",
+            "Romans 12:18",
+            "2 Corinthians 5:18–19"
+          ]
+        },
+        {
+          "id": "beat-08",
+          "order": 8,
+          "heading": {
+            "vi": "Phước 8 — Chịu Bắt Bớ Vì Sự Công Bình & Vì Đấng Christ",
+            "en": "Beatitude 8 — Persecuted for Righteousness & Christ's Sake"
+          },
+          "text": {
+            "vi": "Phước cho những kẻ chịu bắt bớ vì sự công bình, vì nước thiên đàng là của những kẻ ấy! Khi nào vì cớ ta mà người ta mắng nhiếc, bắt bớ, và lấy mọi điều dữ nói vu cho các ngươi, thì các ngươi sẽ được phước. Hãy vui vẻ, và nức lòng mừng rỡ, vì phần thưởng các ngươi ở trên trời sẽ lớn lắm.",
+            "en": "Blessed are those who are persecuted because of righteousness, for theirs is the kingdom of heaven. Blessed are you when people insult you, persecute you, and falsely say all kinds of evil against you because of Me. Rejoice and be glad, because great is your reward in heaven."
+          },
+          "explanation": {
+            "vi": "Sống trung tín theo ánh sáng Nước Trời đôi khi sẽ vấp phải hiểu lầm, chế giễu hay bắt bớ (không phải vì sự dại dột của mình, mà “vì sự công bình” và “vì cớ Ta”). Chúa bảo đảm cùng một lời hứa mở đầu: Nước Thiên Đàng thuộc về họ, và phần thưởng trên trời rất lớn.",
+            "en": "Faithfulness to Christ's light inevitably meets misunderstanding or opposition—not for our own folly, but 'because of righteousness' and 'because of Me.' Jesus closes the circle with the opening promise: the kingdom of heaven is theirs, and their heavenly reward is great."
+          },
+          "scriptureRefs": [
+            "Ma-thi-ơ 5:10–12",
+            "1 Phi-e-rơ 4:14",
+            "2 Ti-mô-thê 3:12"
+          ],
+          "scriptureRefsEn": [
+            "Matthew 5:10–12",
+            "1 Peter 4:14",
+            "2 Timothy 3:12"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "core-catechism",
+      "title": {
+        "vi": "20 Câu Hỏi Đáp Giáo Lý Căn Bản",
+        "en": "Core Christian Foundations: 20 Essential Q&As"
+      },
+      "subtitle": {
+        "vi": "Cẩm nang hỏi đáp ngắn gọn, rõ ràng dành cho người mới tin và lớp học giáo lý Hội Thánh",
+        "en": "A clear, warm question-and-answer guide for new believers and church discipleship"
+      },
+      "dateOrSource": {
+        "vi": "Tổng hợp từ Kinh Thánh & truyền thống giáo lý Tin Lành (Westminster, Heidelberg)",
+        "en": "Drawn from Scripture and the historic Protestant catechetical heritage (Westminster, Heidelberg)"
+      },
+      "introduction": {
+        "vi": "Từ thời Hội Thánh đầu tiên và cuộc Cải Chánh, phương pháp hỏi đáp giáo lý (catechism) luôn giúp tín hữu—đặc biệt là người mới tin và giới trẻ—nắm vững những lẽ thật nền tảng của đức tin cách hệ thống và dễ nhớ. Hai mươi câu hỏi đáp dưới đây trình bày mạch lạc câu chuyện Kinh Thánh từ Đức Chúa Trời, sự sáng tạo, tội lỗi, ơn cứu chuộc trong Đấng Christ cho đến đời sống Hội Thánh và hy vọng đời đời.",
+        "en": "Since the early Church and the Reformation, question-and-answer catechesis has helped new believers, families, and congregations grasp the core truths of Scripture clearly and memorably. These twenty Q&As trace the whole arc of the Christian faith—from God, Scripture, creation, and sin to Christ's saving work, the Holy Spirit, the Church, daily discipleship, and our eternal hope."
+      },
+      "verbatimText": {
+        "vi": "20 câu hỏi đáp giáo lý căn bản giúp người mới tin hiểu rõ: Đức Chúa Trời là ai, Kinh Thánh nói gì, con người cần ơn cứu rỗi ra sao, Chúa Jêsus đã làm gì qua thập tự giá và sự phục sinh, cũng như cách bước đi với Đức Thánh Linh trong Hội Thánh mỗi ngày.",
+        "en": "Twenty foundational Q&As guiding new believers and seekers through who God is, why the Bible is trustworthy, what sin has broken, what Jesus accomplished through His cross and resurrection, and how to walk by the Spirit in the Church every day."
+      },
+      "sections": [
+        {
+          "id": "cat-01",
+          "order": 1,
+          "heading": {
+            "vi": "Câu 1: Mục đích tối hậu của đời người là gì?",
+            "en": "Q1: What is the chief purpose of human life?"
+          },
+          "text": {
+            "vi": "Mục đích tối hậu của đời người là tôn vinh Đức Chúa Trời và vui hưởng Ngài cho đến đời đời.",
+            "en": "Our chief purpose is to glorify God and to enjoy Him forever."
+          },
+          "explanation": {
+            "vi": "Con người không hiện hữu cách tình cờ hay chỉ để chạy theo danh lợi chóng qua. Khi ta nhận biết, yêu mến và phản chiếu vẻ đẹp của Đấng Tạo Hóa, Đức Chúa Trời được tôn vinh và linh hồn ta tìm thấy niềm vui thỏa sâu xa nhất.",
+            "en": "We do not exist by accident or merely for fleeting achievement. God is most glorified in us when we find our deepest delight in knowing, loving, and reflecting Him."
+          },
+          "scriptureRefs": [
+            "1 Cô-rinh-tô 10:31",
+            "Thi-thiên 16:11",
+            "Ê-sai 43:7"
+          ],
+          "scriptureRefsEn": [
+            "1 Corinthians 10:31",
+            "Psalms 16:11",
+            "Isaiah 43:7"
+          ]
+        },
+        {
+          "id": "cat-02",
+          "order": 2,
+          "heading": {
+            "vi": "Câu 2: Đức Chúa Trời là Đấng nào?",
+            "en": "Q2: Who is God?"
+          },
+          "text": {
+            "vi": "Đức Chúa Trời là Đấng Tạo Hóa duy nhất, hằng hữu và vô hạn—Ngài là Thần toàn năng, toàn tri, toàn tại, chí thánh, công bình, thành tín và giàu lòng yêu thương.",
+            "en": "God is the one eternal, infinite Creator—Spirit, almighty, all-knowing, everywhere present, perfectly holy, just, faithful, and overflowing in love."
+          },
+          "explanation": {
+            "vi": "Đức Chúa Trời không do ai tạo nên và không bao giờ thay đổi. Sự thánh khiết công bình và lòng thương xót yêu thương của Ngài hòa hợp trọn vẹn trong chính bản thể Ngài.",
+            "en": "God depends on no one for His existence and never changes. His holy justice and steadfast love are never in conflict; both flow from His unchanging perfection."
+          },
+          "scriptureRefs": [
+            "Xuất Ê-díp-tô Ký 34:6–7",
+            "Giăng 4:24",
+            "1 Giăng 4:8"
+          ],
+          "scriptureRefsEn": [
+            "Exodus 34:6–7",
+            "John 4:24",
+            "1 John 4:8"
+          ]
+        },
+        {
+          "id": "cat-03",
+          "order": 3,
+          "heading": {
+            "vi": "Câu 3: Giáo lý Ba Ngôi nghĩa là gì?",
+            "en": "Q3: What does the doctrine of the Trinity mean?"
+          },
+          "text": {
+            "vi": "Chỉ có một Đức Chúa Trời duy nhất, nhưng Ngài hằng hữu trong ba Ngôi phân biệt là Đức Chúa Cha, Đức Chúa Con và Đức Thánh Linh—cả ba Ngôi đều đồng bản thể, đồng quyền năng và đồng vinh hiển.",
+            "en": "There is only one true God, eternally existing in three distinct Persons—Father, Son, and Holy Spirit—each fully God, equal in essence, power, and glory."
+          },
+          "explanation": {
+            "vi": "Cơ Đốc giáo không thờ ba vị thần, cũng không coi Ba Ngôi chỉ là ba vai diễn của một Ngôi. Từ cõi đời đời trước khi dựng nên vũ trụ, Đức Chúa Trời đã là một cộng đồng yêu thương trọn vẹn giữa Cha, Con và Thánh Linh.",
+            "en": "Christians do not worship three gods, nor merely one Person wearing three masks. Before creation began, God already existed in eternal, self-giving love among Father, Son, and Spirit."
+          },
+          "scriptureRefs": [
+            "Ma-thi-ơ 28:19",
+            "2 Cô-rinh-tô 13:14",
+            "Phục-truyền Luật-lệ Ký 6:4"
+          ],
+          "scriptureRefsEn": [
+            "Matthew 28:19",
+            "2 Corinthians 13:14",
+            "Deuteronomy 6:4"
+          ]
+        },
+        {
+          "id": "cat-04",
+          "order": 4,
+          "heading": {
+            "vi": "Câu 4: Kinh Thánh là gì và tại sao đáng tin cậy?",
+            "en": "Q4: What is the Bible and why is it trustworthy?"
+          },
+          "text": {
+            "vi": "Kinh Thánh gồm 66 sách (39 sách Cựu Ước và 27 sách Tân Ước) là Lời được Đức Chúa Trời cảm thúc, chân thật hoàn toàn và là thẩm quyền tối hậu cho đức tin cùng đời sống người Cơ Đốc.",
+            "en": "The Bible—66 books across Old (39) and New (27) Testaments—is the God-breathed Word of God, completely trustworthy and our final authority for faith and life."
+          },
+          "explanation": {
+            "vi": "Đức Chúa Trời dùng hơn 40 tác giả trong khoảng 1.500 năm dưới sự dẫn dắt của Đức Thánh Linh để viết nên một câu chuyện cứu chuộc thống nhất quy hướng về Chúa Jêsus Christ.",
+            "en": "Written by over forty human authors across roughly fifteen centuries under the Holy Spirit's guidance, Scripture tells one unified redemptive story centered on Jesus Christ."
+          },
+          "scriptureRefs": [
+            "2 Ti-mô-thê 3:16–17",
+            "2 Phi-e-rơ 1:21",
+            "Thi-thiên 119:105"
+          ],
+          "scriptureRefsEn": [
+            "2 Timothy 3:16–17",
+            "2 Peter 1:21",
+            "Psalms 119:105"
+          ]
+        },
+        {
+          "id": "cat-05",
+          "order": 5,
+          "heading": {
+            "vi": "Câu 5: Con người được dựng nên như thế nào?",
+            "en": "Q5: How were human beings created?"
+          },
+          "text": {
+            "vi": "Đức Chúa Trời dựng nên loài người—cả nam lẫn nữ—theo hình ảnh và giống như Ngài, có phẩm giá cao quý để tương giao với Ngài, yêu thương nhau và quản trị thế giới Ngài dựng nên.",
+            "en": "God created humanity—male and female—in His own image and likeness, granting every person profound dignity to know Him, love one another, and steward His creation."
+          },
+          "explanation": {
+            "vi": "Vì mọi con người đều mang hình ảnh Đức Chúa Trời, mỗi sinh mạng đều có giá trị bình đẳng và bất khả xâm phạm, bất kể xuất thân, khả năng hay địa vị.",
+            "en": "Because every human being bears God's image, every life holds equal, sacred worth regardless of background, ability, or status."
+          },
+          "scriptureRefs": [
+            "Sáng-thế Ký 1:27",
+            "Thi-thiên 8:4–6",
+            "Gia-cơ 3:9"
+          ],
+          "scriptureRefsEn": [
+            "Genesis 1:27",
+            "Psalms 8:4–6",
+            "James 3:9"
+          ]
+        },
+        {
+          "id": "cat-06",
+          "order": 6,
+          "heading": {
+            "vi": "Câu 6: Tội lỗi là gì và đã ảnh hưởng thế nào đến nhân loại?",
+            "en": "Q6: What is sin and how has it affected humanity?"
+          },
+          "text": {
+            "vi": "Tội lỗi là sự bất tuân luật pháp thánh khiết của Đức Chúa Trời và quay lưng lại với Ngài trong tư tưởng, lời nói hay hành động. Tội lỗi khiến con người xa cách Đức Chúa Trời, đổ vỡ với nhau và phải chịu sự chết.",
+            "en": "Sin is rebelling against God and falling short of His holy standard in thought, word, or deed. It broke our fellowship with God, fractured human relationships, and brought death and suffering into the world."
+          },
+          "explanation": {
+            "vi": "Tội lỗi không chỉ là những sai phạm lớn ngoài xã hội; gốc rễ của nó là tấm lòng muốn tự làm chủ thay vì tôn Đức Chúa Trời làm Chúa. Mọi người đều đã phạm tội và thiếu mất sự vinh hiển của Ngài.",
+            "en": "Sin is deeper than major crimes; at its root is a heart that pushes God off the throne to rule itself. Every human being shares in this brokenness and stands in need of rescue."
+          },
+          "scriptureRefs": [
+            "Rô-ma 3:23",
+            "Rô-ma 6:23",
+            "Ê-sai 59:2"
+          ],
+          "scriptureRefsEn": [
+            "Romans 3:23",
+            "Romans 6:23",
+            "Isaiah 59:2"
+          ]
+        },
+        {
+          "id": "cat-07",
+          "order": 7,
+          "heading": {
+            "vi": "Câu 7: Con người có thể tự cứu mình bằng việc lành không?",
+            "en": "Q7: Can we save ourselves by good works?"
+          },
+          "text": {
+            "vi": "Không. Dù việc lành rất đáng quý trong đời sống xã hội, nhưng không việc công đức nào của con người bất toàn có thể xóa sạch nợ tội trước Đức Chúa Trời chí thánh.",
+            "en": "No. Good works are valuable for loving our neighbor, yet no flawed human effort can erase our guilt or earn a right standing before a perfectly holy God."
+          },
+          "explanation": {
+            "vi": "Việc lành là kết quả tươi đẹp của người đã được cứu, chớ không phải là giá chuộc để mua ơn cứu rỗi. Chính vì con người bất lực tự cứu mình mà Đức Chúa Trời đã sai Con Ngài đến.",
+            "en": "Good deeds are the fruit of salvation, never its root. Precisely because we could never rescue ourselves, God sent His Son to save us by grace."
+          },
+          "scriptureRefs": [
+            "Ê-phê-sô 2:8–9",
+            "Tít 3:5",
+            "Rô-ma 3:20"
+          ],
+          "scriptureRefsEn": [
+            "Ephesians 2:8–9",
+            "Titus 3:5",
+            "Romans 3:20"
+          ]
+        },
+        {
+          "id": "cat-08",
+          "order": 8,
+          "heading": {
+            "vi": "Câu 8: Chúa Jêsus Christ là ai?",
+            "en": "Q8: Who is Jesus Christ?"
+          },
+          "text": {
+            "vi": "Chúa Jêsus Christ là Con Độc Sanh đời đời của Đức Chúa Trời, Ngài đã nhập thể làm người trọn vẹn nhưng vô tội—vừa là Đức Chúa Trời thật vừa là con người thật—là Đấng Trung Bảo và Cứu Chúa duy nhất của nhân loại.",
+            "en": "Jesus Christ is the eternal Son of God who became fully human without sin—truly God and truly man in one Person—the sole Mediator and Savior of the world."
+          },
+          "explanation": {
+            "vi": "Chúa Jêsus không chỉ là một bậc đạo đức hay nhà tiên tri vĩ đại. Ngài sống trọn đời vâng phục thay cho chúng ta, tỏ bày trọn vẹn bản tánh Đức Chúa Cha và mở con đường duy nhất dẫn về với Ngài.",
+            "en": "Jesus is far more than a moral teacher or prophet. He lived the perfectly obedient life we failed to live, revealed the Father's heart, and opened the one way back to God."
+          },
+          "scriptureRefs": [
+            "Giăng 14:6",
+            "1 Ti-mô-thê 2:5",
+            "Cô-lô-se 2:9"
+          ],
+          "scriptureRefsEn": [
+            "John 14:6",
+            "1 Timothy 2:5",
+            "Colossians 2:9"
+          ]
+        },
+        {
+          "id": "cat-09",
+          "order": 9,
+          "heading": {
+            "vi": "Câu 9: Tại sao Chúa Jêsus phải chịu chết trên thập tự giá?",
+            "en": "Q9: Why did Jesus have to die on the cross?"
+          },
+          "text": {
+            "vi": "Trên thập tự giá, Chúa Jêsus tự nguyện gánh thay hình phạt tội lỗi của chúng ta, đổ huyết làm sinh tế chuộc tội một lần đủ cả để thỏa mãn sự công bình của Đức Chúa Trời và bày tỏ tình yêu vô biên của Ngài.",
+            "en": "On the cross, Jesus willingly bore the penalty our sins deserved, offering Himself as the once-for-all atoning sacrifice so that God's justice and mercy meet in complete forgiveness."
+          },
+          "explanation": {
+            "vi": "Thập tự giá chứng minh hai điều cùng lúc: tội lỗi nghiêm trọng đến mức đòi hỏi giá chuộc vô giá, và tình yêu Đức Chúa Trời sâu rộng đến mức Ngài sẵn sàng tự trả cái giá ấy thay cho chúng ta.",
+            "en": "The cross proves two truths at once: sin is so grave that nothing less could pay its debt, and God's love is so vast that He gladly paid that price Himself."
+          },
+          "scriptureRefs": [
+            "Ê-sai 53:5",
+            "2 Cô-rinh-tô 5:21",
+            "1 Phi-e-rơ 3:18"
+          ],
+          "scriptureRefsEn": [
+            "Isaiah 53:5",
+            "2 Corinthians 5:21",
+            "1 Peter 3:18"
+          ]
+        },
+        {
+          "id": "cat-10",
+          "order": 10,
+          "heading": {
+            "vi": "Câu 10: Sự phục sinh của Chúa Jêsus có ý nghĩa gì?",
+            "en": "Q10: Why does the resurrection of Jesus matter?"
+          },
+          "text": {
+            "vi": "Sự sống lại bằng thân thể của Chúa Jêsus vào ngày thứ ba xác nhận sinh tế chuộc tội của Ngài đã được Đức Chúa Cha nhậm, chứng minh Ngài đắc thắng quyền lực sự chết và bảo chứng sự sống mới hôm nay cùng sự phục sinh mai sau cho người tin.",
+            "en": "Jesus' bodily resurrection on the third day proves that His sacrifice was accepted, death has been defeated, He is alive as Lord today, and all who trust Him will likewise be raised to eternal life."
+          },
+          "explanation": {
+            "vi": "Như sứ đồ Phao-lô khẳng định trong 1 Cô-rinh-tô đoạn 15, nếu Đấng Christ không sống lại thì đức tin chúng ta là vô ích. Ngôi mộ trống là nền tảng lịch sử vững chắc của niềm hy vọng Cơ Đốc.",
+            "en": "As Paul argues in 1 Corinthians 15, without the resurrection our faith would be futile. The empty tomb is the historic cornerstone of Christian assurance and joy."
+          },
+          "scriptureRefs": [
+            "1 Cô-rinh-tô 15:17–20",
+            "Rô-ma 4:25",
+            "1 Phi-e-rơ 1:3"
+          ],
+          "scriptureRefsEn": [
+            "1 Corinthians 15:17–20",
+            "Romans 4:25",
+            "1 Peter 1:3"
+          ]
+        },
+        {
+          "id": "cat-11",
+          "order": 11,
+          "heading": {
+            "vi": "Câu 11: Làm thế nào một người được cứu?",
+            "en": "Q11: How is a person saved?"
+          },
+          "text": {
+            "vi": "Một người được cứu hoàn toàn bởi ân điển của Đức Chúa Trời, qua đức tin nơi một mình Chúa Jêsus Christ—ăn năn quay khỏi tội lỗi và tin cậy Ngài làm Cứu Chúa và Chủ đời sống mình.",
+            "en": "A person is saved solely by God's grace through faith in Jesus Christ alone—turning from sin in repentance and trusting Him as Savior and Lord."
+          },
+          "explanation": {
+            "vi": "Ơn cứu rỗi là món quà miễn phí Chúa ban, không mua bằng tiền bạc, nghi lễ hay công đức. Ai thành tâm kêu cầu danh Chúa Jêsus đều được Ngài tiếp nhận và ban cho quyền trở nên con cái Đức Chúa Trời.",
+            "en": "Salvation is God's free gift, never bought by rituals or merit. Everyone who humbly calls on the name of Jesus is welcomed and adopted into God's family."
+          },
+          "scriptureRefs": [
+            "Giăng 1:12",
+            "Rô-ma 10:9–10",
+            "Công-vụ các Sứ-đồ 16:31"
+          ],
+          "scriptureRefsEn": [
+            "John 1:12",
+            "Romans 10:9–10",
+            "Acts 16:31"
+          ]
+        },
+        {
+          "id": "cat-12",
+          "order": 12,
+          "heading": {
+            "vi": "Câu 12: Ăn năn và đức tin thật là gì?",
+            "en": "Q12: What are true repentance and saving faith?"
+          },
+          "text": {
+            "vi": "Ăn năn là đau buồn chân thật vì tội lỗi và quay bước trở về với Đức Chúa Trời; đức tin thật không chỉ là biết về Chúa trên lý trí, mà là trọn lòng tin cậy, nương dựa duy vào công việc cứu chuộc của Chúa Jêsus.",
+            "en": "Repentance is heartfelt sorrow over sin paired with turning back to God; saving faith is more than mental agreement—it is personal, wholehearted reliance on Jesus Christ alone for salvation."
+          },
+          "explanation": {
+            "vi": "Ăn năn và đức tin như hai mặt của một đồng xu: quay lưng lại với tội lỗi và hướng trọn mặt về phía Đấng Christ. Cả hai đều là ân tứ Đức Chúa Trời đánh thức trong lòng người qua Tin Lành.",
+            "en": "Repentance and faith are two sides of one turning: turning away from sin and turning wholeheartedly to Christ. Both are awakened in us by God's Spirit through the gospel."
+          },
+          "scriptureRefs": [
+            "Mác 1:15",
+            "Công-vụ các Sứ-đồ 20:21",
+            "Hê-bơ-rơ 11:1"
+          ],
+          "scriptureRefsEn": [
+            "Mark 1:15",
+            "Acts 20:21",
+            "Hebrews 11:1"
+          ]
+        },
+        {
+          "id": "cat-13",
+          "order": 13,
+          "heading": {
+            "vi": "Câu 13: Đức Thánh Linh là ai và Ngài làm gì trong người tin?",
+            "en": "Q13: Who is the Holy Spirit and what does He do in believers?"
+          },
+          "text": {
+            "vi": "Đức Thánh Linh là Ngôi Ba Đức Chúa Trời. Ngài tái sanh tâm hồn, ngự trị mãi trong người tin, soi sáng Kinh Thánh, an ủi trong hoạn nạn, kết trái thánh khiết và ban ân tứ để phục vụ Hội Thánh.",
+            "en": "The Holy Spirit is the third Person of the Trinity. He gives new spiritual birth, permanently indwells believers, illuminates Scripture, comforts in trials, grows Christlike fruit, and equips us with gifts to serve."
+          },
+          "explanation": {
+            "vi": "Đời sống Cơ Đốc không phải nỗ lực tự gồng mình theo đạo đức, mà là bước đi từng ngày trong sức mới và sự dẫn dắt của Đức Thánh Linh—Đấng làm chứng trong lòng ta rằng ta là con Đức Chúa Trời.",
+            "en": "The Christian life is not lonely willpower; it is walking daily in the empowering presence of the Holy Spirit, who assures us of God's love and gradually shapes us into Christ's likeness."
+          },
+          "scriptureRefs": [
+            "Giăng 14:26",
+            "Ga-la-ti 5:22–23",
+            "Ê-phê-sô 1:13–14"
+          ],
+          "scriptureRefsEn": [
+            "John 14:26",
+            "Galatians 5:22–23",
+            "Ephesians 1:13–14"
+          ]
+        },
+        {
+          "id": "cat-14",
+          "order": 14,
+          "heading": {
+            "vi": "Câu 14: Sự xưng công bình và sự nên thánh khác nhau ra sao?",
+            "en": "Q14: How do justification and sanctification differ?"
+          },
+          "text": {
+            "vi": "Sự xưng công bình là hành động dứt khoát một lần của Đức Chúa Trời tuyên bố người tin là công bình nhờ công đức Đấng Christ; còn sự nên thánh là tiến trình suốt đời Thánh Linh biến đổi đời sống ta ngày càng giống Chúa Jêsus.",
+            "en": "Justification is God's once-for-all declaration that believers are righteous in Christ; sanctification is the lifelong process by which the Spirit renews our character to resemble Jesus."
+          },
+          "explanation": {
+            "vi": "Phân biệt rõ hai lẽ thật này giúp ta vừa giữ vững sự bình an chắc chắn khi vấp ngã (vì địa vị làm con Chúa không thay đổi), vừa hết lòng khao khát tăng trưởng thánh khiết mỗi ngày.",
+            "en": "Distinguishing these two works gives both deep security when we stumble (our acceptance in Christ is settled) and eager motivation to grow in holiness every day."
+          },
+          "scriptureRefs": [
+            "Rô-ma 5:1",
+            "1 Tê-sa-lô-ni-ca 4:3",
+            "Phi-líp 1:6"
+          ],
+          "scriptureRefsEn": [
+            "Romans 5:1",
+            "1 Thessalonians 4:3",
+            "Philippians 1:6"
+          ]
+        },
+        {
+          "id": "cat-15",
+          "order": 15,
+          "heading": {
+            "vi": "Câu 15: Hội Thánh là gì và tại sao người tin cần sinh hoạt trong Hội Thánh?",
+            "en": "Q15: What is the Church and why do believers need it?"
+          },
+          "text": {
+            "vi": "Hội Thánh không phải là tòa nhà, mà là cộng đồng mọi người thuộc về Đấng Christ—Thân Thể Ngài trên đất. Người tin cần gắn bó với Hội Thánh địa phương để cùng thờ phượng, học Lời Chúa, nâng đỡ nhau và rao truyền Tin Lành.",
+            "en": "The Church is not a building, but the gathered people of God—the Body of Christ on earth. Believers need a local church for shared worship, biblical teaching, mutual care, accountability, and mission."
+          },
+          "explanation": {
+            "vi": "Kinh Thánh không hề biết đến mô hình “Cơ Đốc nhân đơn độc”. Như một chi thể không thể sống tách rời khỏi thân thể, đức tin ta lớn lên khỏe mạnh nhất trong gia đình đức tin.",
+            "en": "The New Testament knows nothing of solo Christianity. Just as a branch thrives on the vine and a limb belongs to the body, faith matures best inside a loving local congregation."
+          },
+          "scriptureRefs": [
+            "Hê-bơ-rơ 10:24–25",
+            "1 Cô-rinh-tô 12:27",
+            "Công-vụ các Sứ-đồ 2:42"
+          ],
+          "scriptureRefsEn": [
+            "Hebrews 10:24–25",
+            "1 Corinthians 12:27",
+            "Acts 2:42"
+          ]
+        },
+        {
+          "id": "cat-16",
+          "order": 16,
+          "heading": {
+            "vi": "Câu 16: Hai thánh lễ Báp-têm và Tiệc Thánh có ý nghĩa gì?",
+            "en": "Q16: What do Baptism and the Lord's Supper signify?"
+          },
+          "text": {
+            "vi": "Báp-têm và Tiệc Thánh là hai thánh lễ chính Chúa Jêsus thiết lập: Báp-têm biểu trưng cho sự tẩy sạch tội lỗi và hiệp một với Đấng Christ khi bước vào gia đình đức tin; Tiệc Thánh tưởng niệm thân và huyết Chúa chịu hy sinh cho đến ngày Ngài trở lại.",
+            "en": "Baptism and the Lord's Supper are the two ordinances instituted by Jesus: Baptism visibly signs cleansing from sin and union with Christ upon entering the faith; the Lord's Supper commemorates His broken body and shed blood until He returns."
+          },
+          "explanation": {
+            "vi": "Các thánh lễ không tự động ban ơn cứu rỗi tách rời đức tin, nhưng là những dấu chỉ hữu hình quý báu nuôi dưỡng đức tin và nhắc nhớ giao ước ân điển của Đức Chúa Trời.",
+            "en": "These ordinances do not work mechanically apart from faith; rather, they are visible gospel signs that strengthen faith, deepen fellowship, and proclaim Christ's death until He comes."
+          },
+          "scriptureRefs": [
+            "Ma-thi-ơ 28:19",
+            "Rô-ma 6:4",
+            "1 Cô-rinh-tô 11:23–26"
+          ],
+          "scriptureRefsEn": [
+            "Matthew 28:19",
+            "Romans 6:4",
+            "1 Corinthians 11:23–26"
+          ]
+        },
+        {
+          "id": "cat-17",
+          "order": 17,
+          "heading": {
+            "vi": "Câu 17: Cầu nguyện là gì và chúng ta nên cầu nguyện như thế nào?",
+            "en": "Q17: What is prayer and how should we pray?"
+          },
+          "text": {
+            "vi": "Cầu nguyện là trò chuyện chân thành với Đức Chúa Trời—tôn thờ, xưng tội, tạ ơn và cầu xin—nhân danh Chúa Jêsus Christ trong sự giúp đỡ của Đức Thánh Linh.",
+            "en": "Prayer is honest communion with God—adoring Him, confessing sin, giving thanks, and bringing our requests—in the name of Jesus Christ with the help of the Holy Spirit."
+          },
+          "explanation": {
+            "vi": "Chúa không cần lời hoa mỹ hay dài dòng, mà muốn tấm lòng thật thà của con cái. Ta có thể cầu nguyện bất cứ lúc nào, kết hợp đọc Kinh Thánh hằng ngày để lắng nghe tiếng Ngài.",
+            "en": "God does not ask for polished speeches, but an honest heart. Paired with daily Scripture reading, prayer becomes an ongoing rhythm of talking with and listening to our Father."
+          },
+          "scriptureRefs": [
+            "Phi-líp 4:6–7",
+            "1 Tê-sa-lô-ni-ca 5:17",
+            "Hê-bơ-rơ 4:16"
+          ],
+          "scriptureRefsEn": [
+            "Philippians 4:6–7",
+            "1 Thessalonians 5:17",
+            "Hebrews 4:16"
+          ]
+        },
+        {
+          "id": "cat-18",
+          "order": 18,
+          "heading": {
+            "vi": "Câu 18: Người Cơ Đốc sống giữa đời thường và phục vụ người khác ra sao?",
+            "en": "Q18: How should a Christian live in everyday life and serve others?"
+          },
+          "text": {
+            "vi": "Người Cơ Đốc được kêu gọi làm muối của đất và ánh sáng của thế gian—làm việc trung tín, yêu thương chăm sóc người yếu thế, sống ngay thẳng và chia sẻ Tin Lành Chúa Jêsus bằng cả lời nói lẫn đời sống.",
+            "en": "Christians are called to be salt and light in the world—working with integrity, loving and serving the vulnerable, practicing justice and mercy, and sharing the good news of Jesus in word and deed."
+          },
+          "explanation": {
+            "vi": "Không có ranh giới tách biệt giữa “đời” và “đạo”: việc học tập, nghề nghiệp, chăm sóc gia đình và phục vụ cộng đồng đều là nơi thờ phượng khi ta làm hết lòng như làm cho Chúa.",
+            "en": "No ordinary vocation is too small for God's glory. Family care, study, craft, and community service all become acts of worship when done wholeheartedly as unto the Lord."
+          },
+          "scriptureRefs": [
+            "Ma-thi-ơ 5:13–16",
+            "Mi-chê 6:8",
+            "Cô-lô-se 3:23–24"
+          ],
+          "scriptureRefsEn": [
+            "Matthew 5:13–16",
+            "Micah 6:8",
+            "Colossians 3:23–24"
+          ]
+        },
+        {
+          "id": "cat-19",
+          "order": 19,
+          "heading": {
+            "vi": "Câu 19: Niềm hy vọng về sự tái lâm của Chúa Jêsus là gì?",
+            "en": "Q19: What is the Christian hope of Christ's return?"
+          },
+          "text": {
+            "vi": "Chúa Jêsus Christ sẽ trở lại cách cá nhân và vinh hiển vào ngày Đức Chúa Cha đã định để tiếp rước Hội Thánh, phán xét mọi điều ác và đổi mới cả trời đất.",
+            "en": "Jesus Christ will return personally and gloriously at the time appointed by the Father to gather His people, bring righteous judgment on all evil, and make all things new."
+          },
+          "explanation": {
+            "vi": "Kinh Thánh dạy ta không đoán định ngày giờ tái lâm, nhưng luôn sống tỉnh thức, trung tín phục vụ và vững lòng hy vọng giữa những biến động của thế giới.",
+            "en": "Scripture warns against setting dates, instead calling believers to stay watchful, serve faithfully, and hold steady hope amid a troubled world."
+          },
+          "scriptureRefs": [
+            "Công-vụ các Sứ-đồ 1:11",
+            "Tít 2:13",
+            "Khải-huyền 21:5"
+          ],
+          "scriptureRefsEn": [
+            "Acts 1:11",
+            "Titus 2:13",
+            "Revelation 21:5"
+          ]
+        },
+        {
+          "id": "cat-20",
+          "order": 20,
+          "heading": {
+            "vi": "Câu 20: Sau khi qua đời, tương lai đời đời của người tin ra sao?",
+            "en": "Q20: What is the eternal future of those who trust in Christ?"
+          },
+          "text": {
+            "vi": "Khi qua đời, linh hồn người tin được ở cùng Đấng Christ ngay lập tức; đến ngày Chúa tái lâm, thân thể sẽ sống lại trong vinh hiển để bước vào trời mới đất mới, hưởng sự hiện diện phước hạnh của Đức Chúa Trời mãi mãi—không còn nước mắt, đau đớn hay sự chết nữa.",
+            "en": "At death, a believer's soul enters Christ's immediate presence; at His return, our bodies will be raised in glory to dwell forever with God in the new heaven and new earth, where mourning, pain, and death are no more."
+          },
+          "explanation": {
+            "vi": "Đây là niềm an ủi sâu xa nhất trong sự sống cũng như lúc đối diện sự chết: vì Chúa Jêsus đã chiến thắng mồ mả, sự chết không còn là dấu chấm hết mà trở thành cánh cửa bước vào nhà Cha.",
+            "en": "This is our deepest comfort in both life and death: because Jesus conquered the grave, death is no longer the end, but the doorway home into the Father's joyful presence."
+          },
+          "scriptureRefs": [
+            "2 Cô-rinh-tô 5:8",
+            "1 Tê-sa-lô-ni-ca 4:16–17",
+            "Khải-huyền 21:3–4"
+          ],
+          "scriptureRefsEn": [
+            "2 Corinthians 5:8",
+            "1 Thessalonians 4:16–17",
+            "Revelation 21:3–4"
+          ]
+        }
+      ]
+    }
+  ]
 }

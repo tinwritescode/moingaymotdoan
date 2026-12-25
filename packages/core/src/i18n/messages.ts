@@ -571,13 +571,13 @@ const VI: Messages = {
     siteName: "Mỗi Ngày Một Đoạn — Kinh Thánh",
     defaultTitle: "Mỗi Ngày Một Đoạn — Kinh Thánh ghi chú từng đoạn",
     defaultDescription:
-      "Đọc trọn bộ 66 sách, 1.189 đoạn Kinh Thánh bằng lời thường — chạm chỗ dẫn xem ngay nguyên văn Bản Truyền Thống 1926, 100 chủ đề cảm xúc, ebook Kindle và lịch sử đọc đồng bộ. Luôn phi lợi nhuận & mã nguồn mở.",
+      "Đọc trọn bộ 66 sách, 1.189 đoạn Kinh Thánh bằng lời thường — chạm chỗ dẫn xem ngay nguyên văn Bản Truyền Thống 1926, 160 chủ đề cảm xúc, ebook Kindle và lịch sử đọc đồng bộ. Luôn phi lợi nhuận & mã nguồn mở.",
     ogImageAlt:
       "Mỗi Ngày Một Đoạn — Đọc trọn bộ 66 sách Kinh Thánh bằng lời thường kèm nguyên văn Bản Truyền Thống 1926",
     chapterTitle: (book, chapter, title) => `${book} ${chapter} — ${title} | Mỗi Ngày Một Đoạn`,
     chapterFallbackDesc: (book, chapter, title) =>
       `Đọc ${book} đoạn ${chapter} (${title}) bằng lời thường, kèm nguyên văn Bản Truyền Thống 1926.`,
-    moodsTitle: "Đọc Kinh Thánh theo cảm xúc — 100 chủ đề | Mỗi Ngày Một Đoạn",
+    moodsTitle: "Đọc Kinh Thánh theo cảm xúc — 160 chủ đề | Mỗi Ngày Một Đoạn",
     moodsDescription:
       "Chọn tâm trạng hiện tại (lo âu, buồn bã, vui mừng, biết ơn, cần khôn ngoan...) để đọc ngay Lời Kinh Thánh Bản Truyền Thống 1926 và sao chép câu gốc.",
     moodDetailTitle: (title) => `${title} — Đọc Kinh Thánh theo cảm xúc | Mỗi Ngày Một Đoạn`,
@@ -837,7 +837,7 @@ const VI: Messages = {
     emptyFallback: "Chưa có đoạn nào. Mời bạn quay lại sau.",
     startReading: (book, chapter) => `Bắt đầu đọc · ${book} ${chapter}`,
     readThisChapter: "Đọc đoạn này →",
-    moodsLink: "100 cảm xúc",
+    moodsLink: "160 cảm xúc",
     ebookLink: "Tải ebook",
     booksHeading: "Các sách",
     chooseTestamentLabel: "Chọn giao ước",
@@ -1031,7 +1031,7 @@ const VI: Messages = {
       { slug: "can-su-khon-ngoan", label: "Cần khôn ngoan", hue: "#4d8a7f" },
     ],
     detail: {
-      backToAll: "‹ 100 cảm xúc",
+      backToAll: "‹ 160 cảm xúc",
       scriptureHeading: (count) => `Lời Kinh Thánh dành cho bạn · ${count} đoạn`,
       belongsToChapter: (book, chapter) => `Thuộc đoạn ${book} ${chapter}`,
       readFullChapter: (book, chapter) => `Đọc cả đoạn ${book} ${chapter}`,
@@ -1293,13 +1293,13 @@ const EN: Messages = {
     siteName: "One Chapter a Day — Plain-Language Bible",
     defaultTitle: "One Chapter a Day — Plain-Language Bible Study",
     defaultDescription:
-      "Read all 66 books and 1,189 chapters of the Bible in clear everyday English — tap any citation for Berean Standard Bible (BSB) scripture inline, 100 mood guides, Kindle EPUBs, and cloud-synced reading history. Always free, non-profit & open source.",
+      "Read all 66 books and 1,189 chapters of the Bible in clear everyday English — tap any citation for Berean Standard Bible (BSB) scripture inline, 160 mood guides, Kindle EPUBs, and cloud-synced reading history. Always free, non-profit & open source.",
     ogImageAlt:
       "One Chapter a Day — Plain-language Bible study across all 66 books with Berean Standard Bible (BSB) inline Scripture",
     chapterTitle: (book, chapter, title) => `${book} ${chapter} — ${title} | One Chapter a Day`,
     chapterFallbackDesc: (book, chapter, title) =>
       `Read ${book} chapter ${chapter} (${title}) in clear everyday English with Berean Standard Bible (BSB) Scripture inline.`,
-    moodsTitle: "Read the Bible by Mood — 100 Guides | One Chapter a Day",
+    moodsTitle: "Read the Bible by Mood — 160 Guides | One Chapter a Day",
     moodsDescription:
       "Choose how you are feeling right now (anxious, grieving, grateful, needing wisdom...) to read Berean Standard Bible passages with reflection notes and prayers.",
     moodDetailTitle: (title) => `${title} — Bible by Mood | One Chapter a Day`,
@@ -1560,7 +1560,7 @@ const EN: Messages = {
     emptyFallback: "No chapters available yet. Please check back soon.",
     startReading: (book, chapter) => `Start reading · ${book} ${chapter}`,
     readThisChapter: "Read this chapter →",
-    moodsLink: "100 mood guides",
+    moodsLink: "160 mood guides",
     ebookLink: "Download ebooks",
     booksHeading: "Books",
     chooseTestamentLabel: "Filter by testament",
@@ -1755,7 +1755,7 @@ const EN: Messages = {
       { slug: "needing-wisdom", label: "Wisdom", hue: "#4d8a7f" },
     ],
     detail: {
-      backToAll: "‹ 100 moods",
+      backToAll: "‹ 160 moods",
       scriptureHeading: (count) => `Scripture for you · ${count} passages`,
       belongsToChapter: (book, chapter) => `From ${book} ${chapter}`,
       readFullChapter: (book, chapter) => `Read full chapter ${book} ${chapter}`,

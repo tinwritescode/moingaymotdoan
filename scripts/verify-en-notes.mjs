@@ -40,6 +40,8 @@ for (const b of BOOKS) {
 }
 
 const EXPECTED_HEADINGS = ["Story", "Key Takeaways", "Deeper Meaning", "Notes & Nuances", "What Commentators Say"];
+const REFLECTION_HEADING = "Reflection & Prayer";
+const EXPECTED_HEADINGS_WITH_REFLECTION = [...EXPECTED_HEADINGS, REFLECTION_HEADING];
 const PART_EN = /^(?:(cf\.|see|compare)\s+)?(?:(.+?)\s+)?(\d+):(\d+)(?:\s*[–-]\s*(\d+))?$/iu;
 const HAS_REF = /\d+:\d+/;
 const OPINION_MARK_EN =
@@ -176,7 +178,8 @@ for (const spec of specs) {
       errors.push(`${label}: bad H1 "${h1.slice(0, 60)}" (expected "${prefixes[0]}<title>")`);
     }
     const headings = rest.map((r) => r.split("\n", 1)[0].trim());
-    if (headings.join("|") !== EXPECTED_HEADINGS.join("|")) {
+    const hasReflection = headings.join("|") === EXPECTED_HEADINGS_WITH_REFLECTION.join("|");
+    if (!hasReflection && headings.join("|") !== EXPECTED_HEADINGS.join("|")) {
       errors.push(`${label}: bad headings [${headings.join(", ")}]`);
       continue;
     }
@@ -202,6 +205,9 @@ for (const spec of specs) {
       }
       validateInline(textPart, book, errors, label);
     }
+    if (hasReflection) {
+      for (const p of blocks[5]) validateInline(p, book, errors, label);
+    }
     if (/^\s*[-*+]\s+/m.test(body) || /^\s*\d+\.\s+/m.test(body)) {
       errors.push(`${label}: contains disallowed bullet/numbered list`);
     }
@@ -219,6 +225,12 @@ for (const spec of specs) {
       const viBlock = (viParts[i] ?? "").split("\n").slice(1).join("\n").trim();
       if (viBlock.length > 0 && blocks[i].length === 0) {
         errors.push(`${label}: section "${EXPECTED_HEADINGS[i]}" is empty but VI is non-empty`);
+      }
+    }
+    if (viParts[5]) {
+      const viReflBlock = viParts[5].split("\n").slice(1).join("\n").trim();
+      if (viReflBlock.length > 0 && (!hasReflection || blocks[5].length === 0)) {
+        errors.push(`${label}: section "${REFLECTION_HEADING}" is missing/empty but VI reflection is non-empty`);
       }
     }
     const stripped = body.replace(ALLOWED_ACCENTED, "");

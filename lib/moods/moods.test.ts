@@ -29,15 +29,16 @@ const contentEn = createContent({
 const catalogEn = createMoodCatalog({ content: contentEn, locale: "en" });
 
 describe("chuyên mục đọc Kinh Thánh theo cảm xúc (VI)", () => {
-  it("có đủ 100 chuyên mục thuộc 8 nhóm, mỗi chuyên mục có ít nhất 4 câu Kinh Thánh hợp lệ", () => {
+  it("có đủ 160 chuyên mục thuộc 8 nhóm, mỗi chuyên mục có ít nhất 4 câu Kinh Thánh hợp lệ", () => {
     const idx = catalog.index();
     expect(idx.groups).toHaveLength(8);
-    expect(idx.moods).toHaveLength(100);
-    expect(MOOD_DEFINITIONS).toHaveLength(100);
+    expect(idx.moods).toHaveLength(160);
+    expect(MOOD_DEFINITIONS).toHaveLength(160);
+    expect(idx.moods.map((m) => m.slug)).toEqual(MOOD_SLUG_PAIRS.map(([vi]) => vi));
 
     for (const g of MOOD_GROUPS) {
       const inGroup = idx.moods.filter((m) => m.groupId === g.id);
-      expect(inGroup.length).toBeGreaterThanOrEqual(10);
+      expect(inGroup.length).toBeGreaterThanOrEqual(18);
     }
 
     for (const summary of idx.moods) {
@@ -83,11 +84,11 @@ describe("chuẩn chất lượng nội dung (VI)", () => {
 });
 
 describe("English mood guides (BSB)", () => {
-  it("has all 100 moods across 8 groups aligned 1-to-1 with MOOD_SLUG_PAIRS and valid BSB verses", () => {
+  it("has all 160 moods across 8 groups aligned 1-to-1 with MOOD_SLUG_PAIRS and valid BSB verses", () => {
     const idx = catalogEn.index();
     expect(idx.groups).toHaveLength(8);
-    expect(idx.moods).toHaveLength(100);
-    expect(MOOD_DEFINITIONS_EN).toHaveLength(100);
+    expect(idx.moods).toHaveLength(160);
+    expect(MOOD_DEFINITIONS_EN).toHaveLength(160);
     expect(idx.moods.map((m) => m.slug)).toEqual(MOOD_SLUG_PAIRS.map(([, en]) => en));
 
     for (const summary of idx.moods) {

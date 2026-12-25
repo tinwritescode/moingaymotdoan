@@ -14,14 +14,20 @@ export type Paragraph = Inline[];
 
 export const PROSE_HEADINGS = ["Câu chuyện", "Ý chính", "Ý nghĩa sâu xa", "Lưu ý"] as const;
 export const OPINIONS_HEADING = "Các nhà giải kinh nói gì";
+export const REFLECTION_HEADING = "Suy ngẫm & Cầu nguyện";
 
 export const PROSE_HEADINGS_EN = ["Story", "Key Takeaways", "Deeper Meaning", "Notes & Nuances"] as const;
 export const OPINIONS_HEADING_EN = "What Commentators Say";
+export const REFLECTION_HEADING_EN = "Reflection & Prayer";
 
-export type SectionKey = "story" | "takeaways" | "meaning" | "notes";
-export const SECTION_KEYS: readonly SectionKey[] = ["story", "takeaways", "meaning", "notes"] as const;
+export type SectionKey = "story" | "takeaways" | "meaning" | "notes" | "reflection";
+export const SECTION_KEYS: readonly SectionKey[] = ["story", "takeaways", "meaning", "notes", "reflection"] as const;
 
-export type ProseHeading = (typeof PROSE_HEADINGS)[number] | (typeof PROSE_HEADINGS_EN)[number];
+export type ProseHeading =
+  | (typeof PROSE_HEADINGS)[number]
+  | (typeof PROSE_HEADINGS_EN)[number]
+  | typeof REFLECTION_HEADING
+  | typeof REFLECTION_HEADING_EN;
 
 export type Section = {
   key?: SectionKey;
@@ -52,11 +58,23 @@ export function opinionsHeadingFor(locale: Locale = "vi"): string {
   return locale === "en" ? OPINIONS_HEADING_EN : OPINIONS_HEADING;
 }
 
+export function reflectionHeadingFor(
+  locale: Locale = "vi",
+): typeof REFLECTION_HEADING | typeof REFLECTION_HEADING_EN {
+  return locale === "en" ? REFLECTION_HEADING_EN : REFLECTION_HEADING;
+}
+
+const ALL_SECTION_HEADINGS_VI = [...PROSE_HEADINGS, REFLECTION_HEADING] as const;
+const ALL_SECTION_HEADINGS_EN = [...PROSE_HEADINGS_EN, REFLECTION_HEADING_EN] as const;
+
 /** Finds a section by semantic key, falling back to VI/EN heading names for test fixtures. */
 export function findSection(sections: readonly Section[], key: SectionKey): Section | undefined {
   const idx = SECTION_KEYS.indexOf(key);
   return sections.find(
-    (s) => s.key === key || s.heading === PROSE_HEADINGS[idx] || s.heading === PROSE_HEADINGS_EN[idx],
+    (s) =>
+      s.key === key ||
+      s.heading === ALL_SECTION_HEADINGS_VI[idx] ||
+      s.heading === ALL_SECTION_HEADINGS_EN[idx],
   );
 }
 
@@ -227,13 +245,16 @@ export function parseNote(args: {
 
   const proseHeadings = proseHeadingsFor(locale);
   const opinionsHeading = opinionsHeadingFor(locale);
-  const expected = [...proseHeadings, opinionsHeading];
+  const reflectionHeading = reflectionHeadingFor(locale);
+  const expectedBase = [...proseHeadings, opinionsHeading];
+  const expectedWithReflection = [...expectedBase, reflectionHeading];
   const headings = rest.map((r) => r.split("\n", 1)[0].trim());
-  if (headings.join("|") !== expected.join("|")) {
+  const hasReflection = headings.join("|") === expectedWithReflection.join("|");
+  if (!hasReflection && headings.join("|") !== expectedBase.join("|")) {
     throw new Error(
       locale === "en"
-        ? `Sections must appear in exact order: ${expected.join(", ")}. Found: ${headings.join(", ")}`
-        : `Các phần phải đúng thứ tự: ${expected.join(", ")}. Đang có: ${headings.join(", ")}`,
+        ? `Sections must appear in exact order: ${expectedBase.join(", ")} (with optional ${reflectionHeading}). Found: ${headings.join(", ")}`
+        : `Các phần phải đúng thứ tự: ${expectedBase.join(", ")} (có thể thêm ${reflectionHeading} ở cuối). Đang có: ${headings.join(", ")}`,
     );
   }
   const blocks = rest.map((r) => paragraphs(r.slice(r.split("\n", 1)[0].length + 1)));
@@ -244,6 +265,13 @@ export function parseNote(args: {
     paragraphs: blocks[i].map((p) => parseInline(p, ctx)),
   }));
   const opinions = blocks[proseHeadings.length].map((p) => parseOpinion(p, ctx));
+  if (hasReflection) {
+    sections.push({
+      key: "reflection",
+      heading: reflectionHeading,
+      paragraphs: blocks[proseHeadings.length + 1].map((p) => parseInline(p, ctx)),
+    });
+  }
 
   return { title: h1.slice(matchedPrefix.length).trim(), sections, opinions };
 }

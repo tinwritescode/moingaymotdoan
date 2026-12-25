@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { BOOKS } from "../content/books";
 import { CARD_VERSES, cardVerse } from "./card-verses";
 
 const bible = (dir: string, code: string): string[][] =>
@@ -24,8 +25,17 @@ describe("card verses", () => {
     },
   );
 
+  it("has 365 unique verses covering all 66 books of the Bible", () => {
+    expect(CARD_VERSES).toHaveLength(365);
+    const refs = CARD_VERSES.map((v) => `${v.code} ${v.chapter}:${v.verse}`);
+    expect(new Set(refs).size).toBe(365);
+    const books = new Set(CARD_VERSES.map((v) => v.code));
+    expect(books.size).toBe(66);
+    expect(BOOKS.every((b) => books.has(b.code))).toBe(true);
+  });
+
   it("prints the reference in the reader's language, a single psalm as Psalm", () => {
-    const day = Array.from({ length: 400 }, (_, i) => `2026-01-01+${i}`).find((d) => cardVerse("vi", null, d).ref === "Thi-thiên 119:105");
+    const day = Array.from({ length: 3000 }, (_, i) => `2026-01-01+${i}`).find((d) => cardVerse("vi", null, d).ref === "Thi-thiên 119:105");
     expect(day).toBeDefined();
     expect(cardVerse("en", null, day ?? "")).toEqual({ text: CARD_VERSES[0].en, ref: "Psalm 119:105" });
   });

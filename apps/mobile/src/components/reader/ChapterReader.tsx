@@ -284,6 +284,7 @@ export function ChapterReader({
   const takeawaysSection = sectionOf("takeaways");
   const meaningSection = sectionOf("meaning");
   const notesSection = sectionOf("notes");
+  const reflectionSection = sectionOf("reflection");
 
   const minutes = useMemo(() => estimateMinutes(storySection), [storySection]);
   const titleFontSize = Math.round(28 * scaleSpec.headingScale);
@@ -413,6 +414,26 @@ export function ChapterReader({
                   opinion={opinion}
                   view={view}
                   chapterKey={chapterKey}
+                  onOpenCrossRefChapter={onOpenCrossRefChapter}
+                />
+              ))}
+            </View>
+          </ChapterFoldCard>
+        ) : null}
+
+        {reflectionSection && reflectionSection.paragraphs.length > 0 ? (
+          <ChapterFoldCard
+            key={`${chapterKey}-reflection`}
+            title={reflectionSection.heading}
+          >
+            <View style={styles.proseGap}>
+              {reflectionSection.paragraphs.map((paragraph, index) => (
+                <ParagraphWithCitations
+                  key={`${chapterKey}-reflection-${index}`}
+                  nodes={paragraph}
+                  view={view}
+                  chapterKey={chapterKey}
+                  compact
                   onOpenCrossRefChapter={onOpenCrossRefChapter}
                 />
               ))}

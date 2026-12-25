@@ -43,11 +43,11 @@ describe("i18n locale, books, and route mapping", () => {
     expect(canonicalBookSlug("PSA")).toBe("thi-thien");
   });
 
-  it("maps all 100 mood slugs and 8 group IDs 1-to-1", () => {
+  it("maps all 160 mood slugs and 8 group IDs 1-to-1", () => {
     expect(MOOD_GROUP_IDS).toHaveLength(8);
-    expect(MOOD_SLUG_PAIRS).toHaveLength(100);
-    expect(new Set(MOOD_SLUG_PAIRS.map(([vi]) => vi)).size).toBe(100);
-    expect(new Set(MOOD_SLUG_PAIRS.map(([, en]) => en)).size).toBe(100);
+    expect(MOOD_SLUG_PAIRS).toHaveLength(160);
+    expect(new Set(MOOD_SLUG_PAIRS.map(([vi]) => vi)).size).toBe(160);
+    expect(new Set(MOOD_SLUG_PAIRS.map(([, en]) => en)).size).toBe(160);
 
     for (const [vi, en] of MOOD_SLUG_PAIRS) {
       expect(canonicalMoodId(vi)).toBe(vi);

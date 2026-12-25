@@ -1,6 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, For, Show } from "solid-js";
-import { findSection, verseLabel, type ChapterView, type Inline, type Opinion, type Section, type SectionKey } from "@moingaymotdoan/core/content";
+import { findSection, reflectionHeadingFor, verseLabel, type ChapterView, type Inline, type Opinion, type Section, type SectionKey } from "@moingaymotdoan/core/content";
 import { estimateMinutes } from "@moingaymotdoan/core/reader";
 import type { ReadingScale } from "../lib/preferences";
 import { chapterHref } from "../router";
@@ -134,6 +134,7 @@ export function ChapterReader(props: { view: ChapterView; scale?: ReadingScale }
       ...prose("y-nghia", "meaning", msg.deeperMeaning),
       ...prose("luu-y", "notes", msg.notesAndNuances),
       ...opinions,
+      ...prose("suy-ngam", "reflection", reflectionHeadingFor(locale())),
       {
         id: "nguyen-van",
         label: msg.fullTextHeading(ch.verses.length),

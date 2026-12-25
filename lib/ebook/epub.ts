@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import {
+  findSection,
   testamentOf,
   verseLabel,
   type ChapterView,
@@ -118,17 +119,23 @@ function chapterPage(ch: ChapterView, fullText: boolean, locale: Locale): string
   const copy = EPUB_COPY[locale];
   const notes: string[] = [];
   const para = (nodes: Inline[], cls?: string) => `<p${cls ? ` class="${cls}"` : ""}>${inline(nodes, notes)}</p>`;
+  const reflectionSection = findSection(ch.sections, "reflection");
   const prose = ch.sections
-    .filter((s) => s.paragraphs.length > 0)
+    .filter((s) => s !== reflectionSection && s.paragraphs.length > 0)
     .map((s) => `<h3>${esc(s.heading)}</h3>\n${s.paragraphs.map((p) => para(p)).join("\n")}`);
   const opinions = ch.opinions.map((o) => o.body);
   const commentators =
     opinions.length > 0 ? [`<h3>${copy.commentators}</h3>\n${opinions.map((o) => para(o, "op")).join("\n")}`] : [];
+  const reflection =
+    reflectionSection && reflectionSection.paragraphs.length > 0
+      ? [`<h3>${esc(reflectionSection.heading)}</h3>\n${reflectionSection.paragraphs.map((p) => para(p)).join("\n")}`]
+      : [];
   const body = [
     `<section epub:type="chapter">`,
     `<h2><span class="so">${esc(ch.book.name)} ${ch.number}</span> ${esc(ch.title)}</h2>`,
     ...prose,
     ...commentators,
+    ...reflection,
     ...(fullText ? [`<h3>${copy.fullTextHeading}</h3>\n<p class="kt">${verses(ch.verses)}</p>`] : []),
     `</section>`,
     ...notes,

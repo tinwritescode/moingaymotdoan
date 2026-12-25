@@ -59,6 +59,8 @@ export type TvchhSong = {
   number: number;
   code: string;
   title: string;
+  category?: string;
+  scriptureRef?: string;
   tcRef?: number;
   karaokeId?: string;
   stanzas: LyricStanza[];
@@ -66,6 +68,26 @@ export type TvchhSong = {
 
 export type TvchhDataset = {
   songs: TvchhSong[];
+};
+
+export type BilingualText = {
+  vi: string;
+  en: string;
+};
+
+export type HymnStory = {
+  tcNumber: number;
+  originalTitle: string;
+  author: string;
+  composer?: string;
+  year: string;
+  scriptureRef: string;
+  summary: BilingualText;
+  story: BilingualText;
+};
+
+export type HymnStoriesDataset = {
+  stories: HymnStory[];
 };
 
 export type ResponsiveTurn = {
@@ -107,6 +129,57 @@ export type LiturgicalPrayer = {
   verbatimText: string;
 };
 
+export type CreedClauseEn = {
+  id: string;
+  order: number;
+  trinitySection: string;
+  clause: string;
+  doctrineTitle: string;
+  explanation: string;
+  scriptureRefs: string[];
+};
+
+export type CreedEn = {
+  title: string;
+  citation: string;
+  liturgicalNote: string;
+  verbatimText: string;
+  clauses: CreedClauseEn[];
+};
+
+export type ConfessionId =
+  | "nicene-creed"
+  | "lords-prayer-study"
+  | "ten-commandments"
+  | "beatitudes"
+  | "core-catechism";
+
+export type ConfessionSection = {
+  id: string;
+  order: number;
+  heading: BilingualText;
+  text: BilingualText;
+  explanation: BilingualText;
+  scriptureRefs: string[];
+  scriptureRefsEn: string[];
+};
+
+export type HistoricConfession = {
+  id: ConfessionId;
+  title: BilingualText;
+  subtitle: BilingualText;
+  dateOrSource: BilingualText;
+  introduction: BilingualText;
+  verbatimText: BilingualText;
+  sections: ConfessionSection[];
+};
+
+export type SundayWorshipStep = {
+  step: number;
+  item: string;
+  performer: string;
+};
+
 export type TinDieuDataset = {
   creed: {
     title: string;
@@ -118,7 +191,14 @@ export type TinDieuDataset = {
   liturgy: {
     lordsPrayer: LiturgicalPrayer;
     benediction: LiturgicalPrayer;
+    sundayWorshipOrder?: {
+      title: string;
+      citation: string;
+      steps: SundayWorshipStep[];
+    };
   };
+  creedEn?: CreedEn;
+  additionalConfessions?: HistoricConfession[];
 };
 
 export type WorshipSlide = {

@@ -1,13 +1,21 @@
 import type { Content } from "../content/types";
 import type { Locale } from "../i18n/locale";
 import { ANXIETY_AND_ANGER } from "./en/groups/anxiety-and-anger";
+import { ANXIETY_AND_ANGER_EXT } from "./en/groups/anxiety-and-anger-ext";
 import { FAMILY_AND_DIRECTION } from "./en/groups/family-and-direction";
+import { FAMILY_AND_DIRECTION_EXT } from "./en/groups/family-and-direction-ext";
 import { JOY_AND_SORROW } from "./en/groups/joy-and-sorrow";
+import { JOY_AND_SORROW_EXT } from "./en/groups/joy-and-sorrow-ext";
 import { SIN_AND_TRIALS } from "./en/groups/sin-and-trials";
+import { SIN_AND_TRIALS_EXT } from "./en/groups/sin-and-trials-ext";
 import { GIA_DINH_VA_DINH_HUONG } from "./groups/gia-dinh-va-dinh-huong";
+import { GIA_DINH_VA_DINH_HUONG_EXT } from "./groups/gia-dinh-va-dinh-huong-ext";
 import { LO_AU_VA_TUC_GIAN } from "./groups/lo-au-va-tuc-gian";
+import { LO_AU_VA_TUC_GIAN_EXT } from "./groups/lo-au-va-tuc-gian-ext";
 import { NIEM_VUI_VA_NOI_BUON } from "./groups/niem-vui-va-noi-buon";
+import { NIEM_VUI_VA_NOI_BUON_EXT } from "./groups/niem-vui-va-noi-buon-ext";
 import { TOI_LOI_VA_THU_THACH } from "./groups/toi-loi-va-thu-thach";
+import { TOI_LOI_VA_THU_THACH_EXT } from "./groups/toi-loi-va-thu-thach-ext";
 import type {
   MoodDefinition,
   MoodGroup,
@@ -133,19 +141,32 @@ export const MOOD_GROUPS_EN: readonly MoodGroup[] = [
   },
 ];
 
-export const MOOD_DEFINITIONS: readonly MoodDefinition[] = [
-  ...NIEM_VUI_VA_NOI_BUON,
-  ...LO_AU_VA_TUC_GIAN,
-  ...TOI_LOI_VA_THU_THACH,
-  ...GIA_DINH_VA_DINH_HUONG,
-];
+const orderByGroup = (
+  groups: readonly MoodGroup[],
+  defs: readonly MoodDefinition[],
+): readonly MoodDefinition[] => groups.flatMap((g) => defs.filter((d) => d.groupId === g.id));
 
-export const MOOD_DEFINITIONS_EN: readonly MoodDefinition[] = [
+export const MOOD_DEFINITIONS: readonly MoodDefinition[] = orderByGroup(MOOD_GROUPS, [
+  ...NIEM_VUI_VA_NOI_BUON,
+  ...NIEM_VUI_VA_NOI_BUON_EXT,
+  ...LO_AU_VA_TUC_GIAN,
+  ...LO_AU_VA_TUC_GIAN_EXT,
+  ...TOI_LOI_VA_THU_THACH,
+  ...TOI_LOI_VA_THU_THACH_EXT,
+  ...GIA_DINH_VA_DINH_HUONG,
+  ...GIA_DINH_VA_DINH_HUONG_EXT,
+]);
+
+export const MOOD_DEFINITIONS_EN: readonly MoodDefinition[] = orderByGroup(MOOD_GROUPS_EN, [
   ...JOY_AND_SORROW,
+  ...JOY_AND_SORROW_EXT,
   ...ANXIETY_AND_ANGER,
+  ...ANXIETY_AND_ANGER_EXT,
   ...SIN_AND_TRIALS,
+  ...SIN_AND_TRIALS_EXT,
   ...FAMILY_AND_DIRECTION,
-];
+  ...FAMILY_AND_DIRECTION_EXT,
+]);
 
 export const moodGroupsFor = (locale: Locale = "vi"): readonly MoodGroup[] =>
   locale === "en" ? MOOD_GROUPS_EN : MOOD_GROUPS;
@@ -166,7 +187,7 @@ type ResolvedMood = {
   passages: { ref: ReturnType<Content["lookup"]>; note: string }[];
 };
 
-/** Validates all 100 mood guides and resolves every Scripture reference once. */
+/** Validates all 160 mood guides and resolves every Scripture reference once. */
 export function createMoodCatalog(args: {
   content: Content;
   locale?: Locale;
