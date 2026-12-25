@@ -1,52 +1,14 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { KtddDataset, ThanhCaDataset, TinDieuDataset, TvchhDataset } from "./types";
+import type { KtddDataset, ThanhCaDataset, TinDieuDataset, TvchhDataset } from "@moingaymotdoan/core/worship";
+import { resolveRepoRoot } from "../repo-root";
 
-export type {
-  CreedClause,
-  Hymn,
-  HymnCategory,
-  KtddDataset,
-  LiturgicalPrayer,
-  LyricStanza,
-  ResponsiveReading,
-  ResponsiveTurn,
-  ThanhCaDataset,
-  TinDieuDataset,
-  TvchhDataset,
-  TvchhSong,
-  WorshipSlide,
-  WorshipTab,
-} from "./types";
-export { isWorshipTab, WORSHIP_TABS } from "./types";
-export {
-  buildCreedSlides,
-  buildHymnSlides,
-  buildKtddSlides,
-  firstLyricLine,
-  formatSongCopyText,
-  formatKtddCopyText,
-  matchesHymn,
-  matchesKtdd,
-  resolveScriptureChapterHref,
-  thanhCaBeatUrl,
-} from "./search";
+export * from "@moingaymotdoan/core/worship";
 export { buildPptx, pptxFilename } from "./pptx";
-export {
-  hasProgramItem,
-  moveProgramItem,
-  parseProgramStorage,
-  PROGRAM_STORAGE_KEY,
-  programItemId,
-  removeProgramItem,
-  toggleProgramItem,
-  type ProgramItem,
-} from "./program";
-
-const WORSHIP_DIR = join(process.cwd(), "data", "worship");
 
 function readJson<T>(file: string): T {
-  return JSON.parse(readFileSync(join(WORSHIP_DIR, file), "utf8")) as T;
+  const worshipDir = join(resolveRepoRoot(), "data", "worship");
+  return JSON.parse(readFileSync(join(worshipDir, file), "utf8")) as T;
 }
 
 let thanhCaCache: ThanhCaDataset | undefined;

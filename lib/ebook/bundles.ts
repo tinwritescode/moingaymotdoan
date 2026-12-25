@@ -1,6 +1,5 @@
-import type { TocBook } from "../content";
-import { testamentOf } from "../content/books";
-import type { Locale } from "../i18n/locale";
+import { testamentOf, type TocBook } from "@moingaymotdoan/core/content";
+import type { Locale } from "@moingaymotdoan/core/i18n";
 
 /** One downloadable ebook: the whole Bible or one testament (only what is written). */
 export type Bundle = { slug: string; name: string; books: TocBook[] };

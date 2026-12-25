@@ -1,4 +1,4 @@
-import type { WorshipSlide } from "./types";
+import type { WorshipSlide } from "@moingaymotdoan/core/worship";
 
 // ---------------------------------------------------------------------------
 // Minimal zero-dependency ZIP writer (stored / method 0) — works in browser & Node.

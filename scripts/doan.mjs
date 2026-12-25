@@ -6,7 +6,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 
 process.removeAllListeners("warning"); // Node notes it is parsing books.ts as ESM; harmless here.
-const { bookByName, bookBySlug } = await import("../lib/content/books.ts");
+const { bookByName, bookBySlug } = await import("../packages/core/src/content/books.ts");
 
 const rawArgs = process.argv.slice(2);
 const isEn = rawArgs[0] === "--en";

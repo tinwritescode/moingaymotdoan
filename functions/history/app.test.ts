@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createMemoryHistoryRepository } from "../../lib/history/memory-adapters";
+import { createMemoryHistoryRepository } from "@moingaymotdoan/core/history";
 import { createHistoryApp } from "./app";
 import { aggregateSyncBatch } from "./postgres-repository";
 

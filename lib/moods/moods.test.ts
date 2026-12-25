@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { MOOD_SLUG_PAIRS } from "@moingaymotdoan/core/i18n";
 import { createContent } from "../content";
-import { MOOD_SLUG_PAIRS } from "../i18n/mood-slugs";
 import {
   auditMoods,
   createMoodCatalog,

@@ -166,6 +166,9 @@ importers:
 
   .:
     dependencies:
+      '@moingaymotdoan/core':
+        specifier: workspace:*
+        version: link:packages/core
       '@neon/config':
         specifier: ^1.14.6
         version: 1.14.6
@@ -178,6 +181,52 @@ importers:
       '@prisma/client':
         specifier: 7.10.1
         version: 7.10.1(prisma@7.10.1(@types/node@24.19.2)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(typescript@5.9.3)
+      hono:
+        specifier: ^4.13.21
+        version: 4.13.21
+      jose:
+        specifier: ^6.2.18
+        version: 6.2.18
+      pg:
+        specifier: ^8.23.1
+        version: 8.23.1
+      web-push:
+        specifier: ^3.6.7
+        version: 3.6.7(supports-color@7.2.0)
+    devDependencies:
+      '@types/node':
+        specifier: ^24
+        version: 24.19.2
+      '@types/pg':
+        specifier: ^8.23.1
+        version: 8.23.1
+      '@types/web-push':
+        specifier: ^3.6.4
+        version: 3.6.4
+      oxlint:
+        specifier: 1.94.0
+        version: 1.94.0
+      prisma:
+        specifier: 7.10.1
+        version: 7.10.1(@types/node@24.19.2)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+      svgpath:
+        specifier: ^2.6.0
+        version: 2.6.0
+      typescript:
+        specifier: ^5
+        version: 5.9.3
+      vitest:
+        specifier: ^5.1.0
+        version: 5.1.0(@types/node@24.19.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.3.8(@types/node@24.19.2)(jiti@2.7.0))
+
+  apps/web:
+    dependencies:
+      '@moingaymotdoan/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@moingaymotdoan/tokens':
+        specifier: workspace:*
+        version: link:../../packages/tokens
       '@solidjs/meta':
         specifier: 2.0.0
         version: 2.0.0(@solidjs/web@2.0.3(solid-js@2.0.3))(solid-js@2.0.3)
@@ -193,27 +242,15 @@ importers:
       '@workos-inc/authkit-js':
         specifier: ^0.20.5
         version: 0.20.5
-      hono:
-        specifier: ^4.13.21
-        version: 4.13.21
-      jose:
-        specifier: ^6.2.18
-        version: 6.2.18
       lottie-web:
         specifier: 5.12.2
         version: 5.12.2
-      pg:
-        specifier: ^8.23.1
-        version: 8.23.1
       posthog-js:
         specifier: ^1.454.2
         version: 1.454.2(@types/react@19.3.3)(react@19.3.1)
       solid-js:
         specifier: 2.0.3
         version: 2.0.3
-      web-push:
-        specifier: ^3.6.7
-        version: 3.6.7(supports-color@7.2.0)
     devDependencies:
       '@solidjs/diagnostics':
         specifier: 2.0.3
@@ -230,12 +267,6 @@ importers:
       '@types/node':
         specifier: ^24
         version: 24.19.2
-      '@types/pg':
-        specifier: ^8.23.1
-        version: 8.23.1
-      '@types/web-push':
-        specifier: ^3.6.4
-        version: 3.6.4
       eslint-plugin-solid:
         specifier: 0.20.1
         version: 0.20.1(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))
@@ -248,12 +279,6 @@ importers:
       oxlint:
         specifier: 1.94.0
         version: 1.94.0
-      prisma:
-        specifier: 7.10.1
-        version: 7.10.1(@types/node@24.19.2)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
-      svgpath:
-        specifier: ^2.6.0
-        version: 2.6.0
       tailwindcss:
         specifier: 4.3.3
         version: 4.3.3
@@ -263,6 +288,30 @@ importers:
       vite:
         specifier: 8.3.8
         version: 8.3.8(@types/node@24.19.2)(jiti@2.7.0)
+      vitest:
+        specifier: ^5.1.0
+        version: 5.1.0(@types/node@24.19.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.3.8(@types/node@24.19.2)(jiti@2.7.0))
+
+  packages/core:
+    devDependencies:
+      '@types/node':
+        specifier: ^24
+        version: 24.19.2
+      typescript:
+        specifier: ^5
+        version: 5.9.3
+      vitest:
+        specifier: ^5.1.0
+        version: 5.1.0(@types/node@24.19.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.3.8(@types/node@24.19.2)(jiti@2.7.0))
+
+  packages/tokens:
+    devDependencies:
+      '@types/node':
+        specifier: ^24
+        version: 24.19.2
+      typescript:
+        specifier: ^5
+        version: 5.9.3
       vitest:
         specifier: ^5.1.0
         version: 5.1.0(@types/node@24.19.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.3.8(@types/node@24.19.2)(jiti@2.7.0))

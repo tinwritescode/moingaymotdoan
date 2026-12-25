@@ -1,6 +1,6 @@
 import webpush from "web-push";
-import { isLocale, type Locale } from "../../lib/i18n";
-import type { PushRow, PushSender, PushStore } from "../../lib/streak/reminders";
+import { isLocale, type Locale } from "@moingaymotdoan/core/i18n";
+import type { PushRow, PushSender, PushStore } from "@moingaymotdoan/core/streak";
 import type { PrismaClient } from "./generated/prisma/client";
 import { listDuePushSubscriptions } from "./generated/prisma/sql";
 import { fromDateKey, toDateKey } from "./postgres-repository";

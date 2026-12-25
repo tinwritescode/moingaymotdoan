@@ -2,8 +2,8 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { bookByName } from "@moingaymotdoan/core/content";
 import { createContent, type Inline } from "./index";
-import { bookByName } from "./books";
 
 const ROOT = join(import.meta.dirname, "..", "..");
 const bibleDir = join(ROOT, "data", "bible");
