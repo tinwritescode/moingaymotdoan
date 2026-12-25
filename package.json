@@ -14,7 +14,7 @@
     "dev": "pnpm --filter @moingaymotdoan/web dev",
     "build": "pnpm --filter @moingaymotdoan/web build",
     "preview": "pnpm --filter @moingaymotdoan/web preview",
-    "lint": "oxlint packages/*/src lib && pnpm --filter @moingaymotdoan/web lint",
+    "lint": "oxlint packages/*/src lib apps/mobile/src && pnpm --filter @moingaymotdoan/web lint",
     "typecheck": "tsc --noEmit && pnpm -r --if-present typecheck",
     "test": "vitest run && pnpm -r --if-present test",
     "mobile:start": "pnpm --filter @moingaymotdoan/mobile start",
