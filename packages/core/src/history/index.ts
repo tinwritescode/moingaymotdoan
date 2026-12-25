@@ -24,6 +24,7 @@ export {
 export {
   createHistoryEngine,
   isNetworkError,
+  isRetryableHistoryError,
   type HistoryEngine,
   type HistoryEngineDeps,
   type HistoryEngineState,
@@ -33,6 +34,7 @@ export {
   createHttpHistoryAdapter,
   createHttpProfileRemote,
   createHttpStreakMarksRemote,
+  HttpStatusError,
   type HttpHistoryAdapterOptions,
 } from "./http-adapters";
 export {
@@ -42,17 +44,20 @@ export {
   createMemoryProfileRemote,
   createMemoryRemoteHistoryAdapter,
   createMemoryStreakMarksRemote,
+  createMemoryUserHistoryCache,
 } from "./memory-adapters";
 export type {
   HistoryRepository,
   LocalHistoryStore,
   OriginPolicy,
   PendingHistoryMutation,
+  PendingHistoryMutationMeta,
   PendingHistoryQueue,
   ProfileRemote,
   RemoteHistoryAdapter,
   StreakMarksRemote,
   TokenVerifier,
+  UserHistoryCache,
 } from "./ports";
 export {
   buildBookSummaries,

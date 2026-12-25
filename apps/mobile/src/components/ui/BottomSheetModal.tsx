@@ -8,6 +8,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -36,6 +37,14 @@ export function BottomSheetModal({
 }: BottomSheetModalProps) {
   const { palette } = useTheme();
   const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
+
+  const parsedPercent = Number.parseFloat(maxHeightPercent);
+  const ratio =
+    Number.isFinite(parsedPercent) && parsedPercent > 0 && parsedPercent <= 100
+      ? parsedPercent / 100
+      : 0.86;
+  const maxSheetHeight = Math.round(windowHeight * ratio);
 
   return (
     <Modal
@@ -63,7 +72,7 @@ export function BottomSheetModal({
               {
                 backgroundColor: palette.paper,
                 borderColor: palette.rule,
-                maxHeight: maxHeightPercent,
+                maxHeight: maxSheetHeight,
                 paddingBottom: Math.max(insets.bottom, SPACING.lg),
               },
             ]}

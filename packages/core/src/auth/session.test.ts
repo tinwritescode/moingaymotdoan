@@ -167,4 +167,51 @@ describe("createAuthSession", () => {
     expect(session2.getState().error?.code).toBe("invalid_redirect_uri");
     expect(session2.getState().loading).toBe(false);
   });
+
+  it("resets loading to false after signIn and signUp resolve in place (mobile flow)", async () => {
+    let resolveSignIn!: () => void;
+    let resolveSignUp!: () => void;
+    let callbacks: AuthCallbacks | null = null;
+
+    const adapter: AuthProviderAdapter = {
+      configured: true,
+      async init(cb) {
+        callbacks = cb;
+        return null;
+      },
+      async signIn() {
+        await new Promise<void>((resolve) => {
+          resolveSignIn = resolve;
+        });
+        callbacks?.onUserChange(ALICE);
+      },
+      async signUp() {
+        await new Promise<void>((resolve) => {
+          resolveSignUp = resolve;
+        });
+      },
+      async signOut() {},
+      async getAccessToken() {
+        return null;
+      },
+    };
+
+    const session = createAuthSession(adapter);
+    await session.boot();
+    expect(session.getState().loading).toBe(false);
+
+    const signInPromise = session.signIn("/lich-su");
+    expect(session.getState().loading).toBe(true);
+    resolveSignIn();
+    await signInPromise;
+    expect(session.getState().user).toEqual(ALICE);
+    expect(session.getState().loading).toBe(false);
+
+    // Also resets loading when an in-place signUp resolves without changing user (e.g. user dismissed browser).
+    const signUpPromise = session.signUp("/lich-su");
+    expect(session.getState().loading).toBe(true);
+    resolveSignUp();
+    await signUpPromise;
+    expect(session.getState().loading).toBe(false);
+  });
 });

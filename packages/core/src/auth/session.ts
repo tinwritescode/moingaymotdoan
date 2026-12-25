@@ -119,6 +119,7 @@ export function createAuthSession(
     }
     try {
       await adapter[kind]({ returnTo: resolveReturnTo(returnTo) });
+      update({ loading: false });
     } catch (err) {
       update({ error: classifyAuthError(err), loading: false });
     }

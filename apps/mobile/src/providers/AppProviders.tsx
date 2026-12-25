@@ -1,8 +1,13 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { router, type Href } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useState, type ReactNode } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { configureNotificationHandler } from "../adapters/notifications";
+import { redirectSystemPath } from "../adapters/native-intent";
+import {
+  configureNotificationHandler,
+  subscribeToReminderResponses,
+} from "../adapters/notifications";
 import { hydrateMobileStorage } from "../adapters/storage";
 import { loadMobileFonts } from "../assets/fonts";
 import { AuthProvider } from "./AuthProvider";
@@ -46,6 +51,19 @@ export function AppProviders({ children }: { children: ReactNode }) {
     if (bootReady) {
       void SplashScreen.hideAsync().catch(() => {});
     }
+  }, [bootReady]);
+
+  // Navigate cleanly when the reader taps a scheduled local daily reading reminder.
+  useEffect(() => {
+    if (!bootReady) return;
+    return subscribeToReminderResponses((rawUrl) => {
+      try {
+        const target = redirectSystemPath({ path: rawUrl });
+        router.navigate(target as Href);
+      } catch {
+        // Ignore navigation errors if container is still mounting.
+      }
+    });
   }, [bootReady]);
 
   if (!bootReady) return null;

@@ -131,7 +131,11 @@ export function ShareStreakSheet({
   };
 
   const handleSaveName = async () => {
-    const parsed = parseProfile({ name: nameDraft, avatar: me.profile?.avatar ?? null });
+    const rawAvatar = me.profile?.avatar ?? null;
+    // `parseProfile` only accepts JPEG data URLs or null; never pass a remote WorkOS `https://` URL.
+    const safeAvatar =
+      rawAvatar && parseProfile({ name: "A", avatar: rawAvatar }) ? rawAvatar : null;
+    const parsed = parseProfile({ name: nameDraft, avatar: safeAvatar });
     if (!parsed) {
       setNameError(t.profile.saveFailed);
       return;

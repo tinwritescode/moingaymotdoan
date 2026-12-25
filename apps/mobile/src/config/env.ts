@@ -24,9 +24,15 @@ export function getWorkosApiHostname(): string {
   return trimSlash(process.env.EXPO_PUBLIC_WORKOS_API_HOSTNAME).replace(/^https?:\/\//u, "");
 }
 
-/** Manifest URL describing downloadable offline SQLite content packs (`manifest.json`). */
+/**
+ * Optional manifest URL describing downloadable offline SQLite content packs (`manifest.json`).
+ * Defaults to `""` unless configured (e.g. GitHub Releases / Cloudflare R2), keeping automatic
+ * per-chapter JSON disk caching active without hitting a non-existent default URL.
+ */
 export function getOfflinePackManifestUrl(): string {
-  const configured =
-    (process.env.EXPO_PUBLIC_OFFLINE_PACK_URL ?? process.env.EXPO_PUBLIC_PACK_MANIFEST_URL ?? "").trim();
-  return configured || `${getContentBaseUrl()}/mobile-pack/manifest.json`;
+  return (
+    process.env.EXPO_PUBLIC_OFFLINE_PACK_URL ??
+    process.env.EXPO_PUBLIC_PACK_MANIFEST_URL ??
+    ""
+  ).trim();
 }

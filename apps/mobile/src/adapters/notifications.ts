@@ -58,7 +58,7 @@ export function computeReminderSchedule(params: SyncDailyReminderParams): Planne
   const hour = isRemindHour(params.remindHour) ? params.remindHour : DEFAULT_REMIND_HOUR;
   const horizon = Math.max(1, Math.min(14, params.horizonDays ?? SCHEDULE_HORIZON_DAYS));
   const t = messagesFor(params.locale).streak;
-  const url = params.locale === "en" ? "/en" : "/";
+  const url = "/(tabs)";
 
   const todayTarget = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour, 0, 0, 0);
   const startDayOffset = params.readToday || todayTarget.getTime() <= now.getTime() ? 1 : 0;
@@ -211,35 +211,122 @@ function createNativeNotificationsBackend(): NotificationsBackend {
   };
 }
 
+let defaultBackendSingleton: NotificationsBackend | null = null;
+
+function getDefaultNativeNotificationsBackend(): NotificationsBackend {
+  if (!defaultBackendSingleton) {
+    defaultBackendSingleton = createNativeNotificationsBackend();
+  }
+  return defaultBackendSingleton;
+}
+
+type SyncQueueState = {
+  version: number;
+  chain: Promise<unknown>;
+};
+
+const syncQueues = new WeakMap<NotificationsBackend, SyncQueueState>();
+
+function getSyncQueue(backend: NotificationsBackend): SyncQueueState {
+  let state = syncQueues.get(backend);
+  if (!state) {
+    state = { version: 0, chain: Promise.resolve() };
+    syncQueues.set(backend, state);
+  }
+  return state;
+}
+
 /**
  * Reconciles the OS scheduled local notifications with the reader's current reminder settings and streak.
- * Automatically cancels all reminders when disabled or permission is not granted, and shifts today's
- * reminder to tomorrow whenever `readToday` is `true`.
+ * Serialized with latest-wins semantics per backend so overlapping async toggles can NEVER schedule
+ * a stale reminder after the reader turns reminders off.
  */
-export async function syncDailyReminder(
+export function syncDailyReminder(
   params: SyncDailyReminderParams,
-  backend: NotificationsBackend = createNativeNotificationsBackend(),
+  backend: NotificationsBackend = getDefaultNativeNotificationsBackend(),
 ): Promise<{ scheduled: boolean; count: number; nextFireDate: Date | null }> {
-  await backend.cancelExisting(REMINDER_ID_PREFIX);
+  const queue = getSyncQueue(backend);
+  const version = ++queue.version;
 
-  const planned = computeReminderSchedule(params);
-  if (planned.length === 0) {
-    return { scheduled: false, count: 0, nextFireDate: null };
-  }
+  const run = async (): Promise<{ scheduled: boolean; count: number; nextFireDate: Date | null }> => {
+    if (version !== queue.version) {
+      return { scheduled: false, count: 0, nextFireDate: null };
+    }
 
-  const permission = await backend.getPermissionStatus();
-  if (permission !== "granted") {
-    return { scheduled: false, count: 0, nextFireDate: null };
-  }
+    await backend.cancelExisting(REMINDER_ID_PREFIX);
+    if (version !== queue.version) {
+      return { scheduled: false, count: 0, nextFireDate: null };
+    }
 
-  await backend.ensureChannel(params.locale);
-  for (const item of planned) {
-    await backend.schedule(item);
-  }
+    const planned = computeReminderSchedule(params);
+    if (planned.length === 0) {
+      return { scheduled: false, count: 0, nextFireDate: null };
+    }
 
-  return {
-    scheduled: true,
-    count: planned.length,
-    nextFireDate: planned[0]?.fireDate ?? null,
+    const permission = await backend.getPermissionStatus();
+    if (permission !== "granted" || version !== queue.version) {
+      return { scheduled: false, count: 0, nextFireDate: null };
+    }
+
+    await backend.ensureChannel(params.locale);
+    if (version !== queue.version) {
+      return { scheduled: false, count: 0, nextFireDate: null };
+    }
+
+    let scheduledCount = 0;
+    for (const item of planned) {
+      if (version !== queue.version) {
+        return { scheduled: false, count: 0, nextFireDate: null };
+      }
+      await backend.schedule(item);
+      scheduledCount += 1;
+    }
+
+    return {
+      scheduled: scheduledCount > 0,
+      count: scheduledCount,
+      nextFireDate: planned[0]?.fireDate ?? null,
+    };
   };
+
+  const next = queue.chain.catch(() => {}).then(run);
+  queue.chain = next;
+  return next;
+}
+
+/**
+ * Listens for local notification taps (including cold-launch taps) and invokes `onNavigate`
+ * with the notification's target Expo Router path (defaulting to `/(tabs)`).
+ */
+export function subscribeToReminderResponses(onNavigate: (targetPath: string) => void): () => void {
+  try {
+    const Notifications = getNotificationsModule();
+    const handledIds = new Set<string>();
+
+    const handleResponse = (
+      response: import("expo-notifications").NotificationResponse | null | undefined,
+    ) => {
+      if (!response) return;
+      const id = response.notification.request.identifier;
+      if (handledIds.has(id)) return;
+      handledIds.add(id);
+
+      const rawUrl = response.notification.request.content.data?.url;
+      const target = typeof rawUrl === "string" && rawUrl.trim() ? rawUrl.trim() : "/(tabs)";
+      onNavigate(target);
+    };
+
+    const subscription = Notifications.addNotificationResponseReceivedListener(handleResponse);
+    if (typeof Notifications.getLastNotificationResponseAsync === "function") {
+      void Notifications.getLastNotificationResponseAsync()
+        .then(handleResponse)
+        .catch(() => {});
+    }
+
+    return () => {
+      subscription.remove();
+    };
+  } catch {
+    return () => {};
+  }
 }

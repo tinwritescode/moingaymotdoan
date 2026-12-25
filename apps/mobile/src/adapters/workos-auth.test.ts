@@ -10,6 +10,7 @@ import {
   parseAuthCallbackUrl,
   WORKOS_MOBILE_REDIRECT_URI,
   WORKOS_SESSION_SECURE_KEY,
+  WorkosTokenError,
   type SecureStoreLike,
   type WorkosCryptoLike,
 } from "./workos-auth";
@@ -197,5 +198,186 @@ describe("createWorkosMobileAuthAdapter", () => {
     });
 
     await expect(adapter.signIn({ returnTo: "/history" })).rejects.toThrow("Invalid OAuth state");
+  });
+
+  it("prevents an in-flight token refresh from resurrecting a signed-out session", async () => {
+    const nowMs = 1_800_000_000_000;
+    const expiredJwt = makeFakeJwt(Math.floor(nowMs / 1000) - 30);
+    const refreshedJwt = makeFakeJwt(Math.floor(nowMs / 1000) + 3600);
+    const secureStore = createMemorySecureStore();
+    await secureStore.setItemAsync(
+      WORKOS_SESSION_SECURE_KEY,
+      JSON.stringify({
+        accessToken: expiredJwt,
+        refreshToken: "rt_1",
+        user: { id: "user_1", email: "a@example.com", name: "User A", avatarUrl: null },
+      }),
+    );
+
+    let releaseFetch!: (res: Response) => void;
+    const fetchMock = vi.fn<typeof fetch>(
+      () =>
+        new Promise<Response>((resolve) => {
+          releaseFetch = resolve;
+        }),
+    );
+
+    const onUserChange = vi.fn();
+    const adapter = createWorkosMobileAuthAdapter({
+      clientId: "client_123",
+      secureStore,
+      crypto: nodeTestCrypto,
+      fetchImpl: fetchMock,
+      now: () => nowMs,
+    });
+
+    // Boot starts with a fresh token first so init finishes cleanly, then trigger forceRefresh.
+    await secureStore.setItemAsync(
+      WORKOS_SESSION_SECURE_KEY,
+      JSON.stringify({
+        accessToken: refreshedJwt,
+        refreshToken: "rt_1",
+        user: { id: "user_1", email: "a@example.com", name: "User A", avatarUrl: null },
+      }),
+    );
+    await adapter.init({ onUserChange, onRedirectReturnTo: () => {} });
+
+    const refreshPromise = adapter.getAccessToken({ forceRefresh: true });
+    await adapter.signOut();
+
+    // Now the stale in-flight refresh returns from the network.
+    releaseFetch(
+      new Response(
+        JSON.stringify({
+          access_token: refreshedJwt,
+          refresh_token: "rt_2",
+          user: { id: "user_1", email: "a@example.com", name: "User A", avatarUrl: null },
+        }),
+        { status: 200 },
+      ),
+    );
+
+    expect(await refreshPromise).toBeNull();
+    expect(secureStore.map.has(WORKOS_SESSION_SECURE_KEY)).toBe(false);
+    expect(onUserChange).toHaveBeenLastCalledWith(null);
+  });
+
+  it("clears SecureStore session on revoked refresh token (HTTP 400 invalid_grant with prose description)", async () => {
+    const nowMs = 1_800_000_000_000;
+    const validJwt = makeFakeJwt(Math.floor(nowMs / 1000) + 3600);
+    const secureStore = createMemorySecureStore();
+    await secureStore.setItemAsync(
+      WORKOS_SESSION_SECURE_KEY,
+      JSON.stringify({
+        accessToken: validJwt,
+        refreshToken: "rt_revoked",
+        user: { id: "user_1", email: "a@example.com", name: "User A", avatarUrl: null },
+      }),
+    );
+
+    const onUserChange = vi.fn();
+    const adapter = createWorkosMobileAuthAdapter({
+      clientId: "client_123",
+      secureStore,
+      crypto: nodeTestCrypto,
+      now: () => nowMs,
+      fetchImpl: vi.fn<typeof fetch>(async () =>
+        new Response(
+          JSON.stringify({
+            error: "invalid_grant",
+            error_description: "The refresh token is expired or revoked.",
+          }),
+          { status: 400 },
+        ),
+      ),
+    });
+
+    await adapter.init({ onUserChange, onRedirectReturnTo: () => {} });
+    const token = await adapter.getAccessToken({ forceRefresh: true });
+    expect(token).toBeNull();
+    expect(secureStore.map.has(WORKOS_SESSION_SECURE_KEY)).toBe(false);
+    expect(onUserChange).toHaveBeenCalledWith(null);
+  });
+
+  it("preserves existing refresh token when refresh response omits refresh_token", async () => {
+    const nowMs = 1_800_000_000_000;
+    const initialJwt = makeFakeJwt(Math.floor(nowMs / 1000) + 3600);
+    const nextJwt = makeFakeJwt(Math.floor(nowMs / 1000) + 7200);
+    const secureStore = createMemorySecureStore();
+    await secureStore.setItemAsync(
+      WORKOS_SESSION_SECURE_KEY,
+      JSON.stringify({
+        accessToken: initialJwt,
+        refreshToken: "rt_keep",
+        user: { id: "user_1", email: "a@example.com", name: "User A", avatarUrl: null },
+      }),
+    );
+
+    const adapter = createWorkosMobileAuthAdapter({
+      clientId: "client_123",
+      secureStore,
+      crypto: nodeTestCrypto,
+      now: () => nowMs,
+      fetchImpl: vi.fn<typeof fetch>(async () =>
+        new Response(
+          JSON.stringify({
+            access_token: nextJwt,
+            user: { id: "user_1", email: "a@example.com", name: "User A", avatarUrl: null },
+          }),
+          { status: 200 },
+        ),
+      ),
+    });
+
+    await adapter.init({ onUserChange: () => {}, onRedirectReturnTo: () => {} });
+    expect(await adapter.getAccessToken({ forceRefresh: true })).toBe(nextJwt);
+    const stored = JSON.parse(secureStore.map.get(WORKOS_SESSION_SECURE_KEY) ?? "{}") as {
+      refreshToken?: string;
+    };
+    expect(stored.refreshToken).toBe("rt_keep");
+  });
+
+  it("rethrows transient network and 5xx refresh errors while preserving the stored session for offline outbox", async () => {
+    const nowMs = 1_800_000_000_000;
+    const validJwt = makeFakeJwt(Math.floor(nowMs / 1000) + 3600);
+    const secureStore = createMemorySecureStore();
+    await secureStore.setItemAsync(
+      WORKOS_SESSION_SECURE_KEY,
+      JSON.stringify({
+        accessToken: validJwt,
+        refreshToken: "rt_keep_offline",
+        user: { id: "user_1", email: "a@example.com", name: "User A", avatarUrl: null },
+      }),
+    );
+
+    const onUserChange = vi.fn();
+    let mode: "network" | "503" = "network";
+    const adapter = createWorkosMobileAuthAdapter({
+      clientId: "client_123",
+      secureStore,
+      crypto: nodeTestCrypto,
+      now: () => nowMs,
+      fetchImpl: vi.fn<typeof fetch>(async () => {
+        if (mode === "network") {
+          throw new TypeError("Network request failed");
+        }
+        return new Response(JSON.stringify({ error: "temporarily_unavailable" }), { status: 503 });
+      }),
+    });
+
+    await adapter.init({ onUserChange, onRedirectReturnTo: () => {} });
+
+    await expect(adapter.getAccessToken({ forceRefresh: true })).rejects.toThrow(
+      "Network request failed",
+    );
+    expect(secureStore.map.has(WORKOS_SESSION_SECURE_KEY)).toBe(true);
+    expect(onUserChange).not.toHaveBeenCalledWith(null);
+
+    mode = "503";
+    await expect(adapter.getAccessToken({ forceRefresh: true })).rejects.toBeInstanceOf(
+      WorkosTokenError,
+    );
+    expect(secureStore.map.has(WORKOS_SESSION_SECURE_KEY)).toBe(true);
+    expect(onUserChange).not.toHaveBeenCalledWith(null);
   });
 });

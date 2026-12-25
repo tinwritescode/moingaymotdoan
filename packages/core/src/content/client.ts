@@ -40,7 +40,9 @@ export function createContentClient(options: ContentClientOptions = {}): Content
 
   async function fetchJson<T>(path: string): Promise<T | null> {
     const res = await fetchFn(`${base}${path}`);
-    return res.ok ? ((await res.json()) as T) : null;
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return (await res.json()) as T;
   }
 
   return {

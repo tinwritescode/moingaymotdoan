@@ -8,6 +8,7 @@ import type {
   ProfileRemote,
   RemoteHistoryAdapter,
   StreakMarksRemote,
+  UserHistoryCache,
 } from "./ports";
 import {
   EMPTY_HISTORY,
@@ -38,6 +39,28 @@ export function createMemoryLocalHistoryStore(initial: HistorySnapshot = EMPTY_H
     },
     clear: () => {
       stored = EMPTY_HISTORY;
+    },
+  };
+}
+
+/** In-memory per-user snapshot cache adapter (`UserHistoryCache`) for deterministic offline cold-start tests. */
+export function createMemoryUserHistoryCache(
+  initial: Record<string, HistorySnapshot> = {},
+): UserHistoryCache {
+  const snapshots = new Map<string, HistorySnapshot>();
+  for (const [userId, snap] of Object.entries(initial)) {
+    snapshots.set(userId, cloneSnapshot(snap));
+  }
+  return {
+    read: (userId) => {
+      const existing = snapshots.get(userId);
+      return existing ? cloneSnapshot(existing) : null;
+    },
+    write: (userId, snapshot) => {
+      snapshots.set(userId, cloneSnapshot(snapshot));
+    },
+    clear: (userId) => {
+      snapshots.delete(userId);
     },
   };
 }

@@ -14,6 +14,26 @@ export const WORKOS_SESSION_SECURE_KEY = "mmdd_workos_session_v1";
 const DEFAULT_WORKOS_HOST = "api.workos.com";
 const ACCESS_TOKEN_REFRESH_BUFFER_SEC = 60;
 
+/** Typed error preserving HTTP status and OAuth `error` code from WorkOS token endpoints. */
+export class WorkosTokenError extends Error {
+  readonly status: number;
+  readonly errorCode: string | null;
+
+  constructor(message: string, status: number, errorCode: string | null) {
+    super(message);
+    this.name = "WorkosTokenError";
+    this.status = status;
+    this.errorCode = errorCode;
+  }
+}
+
+export function isRevokedTokenError(err: unknown): boolean {
+  if (err instanceof WorkosTokenError) {
+    return err.status === 400 || err.status === 401 || err.errorCode === "invalid_grant";
+  }
+  return false;
+}
+
 export type WorkosEndpoints = {
   readonly authorizationEndpoint: string;
   readonly tokenEndpoint: string;
@@ -303,6 +323,7 @@ export function createWorkosMobileAuthAdapter(config: WorkosMobileAdapterConfig 
   let callbacks: AuthCallbacks | null = null;
   let currentSession: StoredWorkosSession | null = null;
   let inFlightRefresh: Promise<string | null> | null = null;
+  let sessionGeneration = 0;
 
   const getStore = (): SecureStoreLike => {
     if (!secureStoreCache) secureStoreCache = loadDefaultSecureStore();
@@ -341,8 +362,9 @@ export function createWorkosMobileAuthAdapter(config: WorkosMobileAdapterConfig 
     }
     if (!res.ok) {
       const rec = typeof parsed === "object" && parsed !== null ? (parsed as Record<string, unknown>) : null;
+      const errorCode = asString(rec?.error) || null;
       const errMsg = asString(rec?.error_description ?? rec?.error ?? rec?.message) || `HTTP ${res.status}`;
-      throw new Error(errMsg);
+      throw new WorkosTokenError(errMsg, res.status, errorCode);
     }
     return parseWorkosAuthResponse(parsed, defaultUserName);
   };
@@ -352,29 +374,45 @@ export function createWorkosMobileAuthAdapter(config: WorkosMobileAdapterConfig 
     if (!currentSession?.refreshToken) return null;
 
     const refreshToken = currentSession.refreshToken;
-    inFlightRefresh = (async () => {
+    const gen = sessionGeneration;
+
+    let task: Promise<string | null> | null = null;
+    task = (async () => {
       try {
         const refreshed = await exchangeToken({
           client_id: clientId,
           grant_type: "refresh_token",
           refresh_token: refreshToken,
         });
-        await persistSession(refreshed);
-        callbacks?.onUserChange(refreshed.user);
-        return refreshed.accessToken;
+        // A sign-out or new sign-in occurred while this refresh was in flight; discard stale tokens.
+        if (gen !== sessionGeneration) return null;
+
+        const merged: StoredWorkosSession = {
+          ...refreshed,
+          refreshToken: refreshed.refreshToken ?? refreshToken,
+        };
+        await persistSession(merged);
+        callbacks?.onUserChange(merged.user);
+        return merged.accessToken;
       } catch (err) {
-        const message = err instanceof Error ? err.message.toLowerCase() : "";
-        if (message.includes("invalid_grant") || message.includes("401") || message.includes("400")) {
+        if (gen !== sessionGeneration) return null;
+        if (isRevokedTokenError(err)) {
           await persistSession(null);
           callbacks?.onUserChange(null);
+          return null;
         }
-        return null;
+        // Transient network / 429 / 5xx errors MUST propagate while keeping the stored session intact
+        // so downstream offline outbox queues can preserve mutations until connectivity returns.
+        throw err;
       } finally {
-        inFlightRefresh = null;
+        if (inFlightRefresh === task) {
+          inFlightRefresh = null;
+        }
       }
     })();
 
-    return inFlightRefresh;
+    inFlightRefresh = task;
+    return task;
   };
 
   const runInteractiveAuth = async (
@@ -382,6 +420,9 @@ export function createWorkosMobileAuthAdapter(config: WorkosMobileAdapterConfig 
     returnTo: string,
   ): Promise<void> => {
     if (!clientId) throw new Error("Auth provider not configured");
+
+    const authGen = ++sessionGeneration;
+    inFlightRefresh = null;
 
     const redirectUri = getRedirectUri();
     const { codeVerifier, codeChallenge, state } = await generatePkceBundle(getCrypto());
@@ -415,6 +456,7 @@ export function createWorkosMobileAuthAdapter(config: WorkosMobileAdapterConfig 
       code_verifier: codeVerifier,
     });
 
+    if (authGen !== sessionGeneration) return;
     await persistSession(session);
     callbacks?.onUserChange(session.user);
     callbacks?.onRedirectReturnTo(safeNextPath(returnTo, defaultReturnTo));
@@ -428,7 +470,9 @@ export function createWorkosMobileAuthAdapter(config: WorkosMobileAdapterConfig 
     async init(cb) {
       callbacks = cb;
       if (!clientId) return null;
+      const gen = sessionGeneration;
       const raw = await getStore().getItemAsync(WORKOS_SESSION_SECURE_KEY).catch(() => null);
+      if (gen !== sessionGeneration) return currentSession?.user ?? null;
       const stored = parseStoredSession(raw);
       if (!stored) {
         currentSession = null;
@@ -436,9 +480,10 @@ export function createWorkosMobileAuthAdapter(config: WorkosMobileAdapterConfig 
       }
       currentSession = stored;
       if (isTokenExpiringSoon(stored.accessToken, now()) && stored.refreshToken) {
-        const refreshedToken = await refreshAccessToken();
-        if (!refreshedToken) {
-          return currentSession?.user ?? null;
+        try {
+          await refreshAccessToken();
+        } catch {
+          // Offline / transient refresh failure at cold boot: keep stored user signed in offline.
         }
       }
       return currentSession?.user ?? null;
@@ -448,6 +493,8 @@ export function createWorkosMobileAuthAdapter(config: WorkosMobileAdapterConfig 
     signUp: ({ returnTo }) => runInteractiveAuth("sign-up", returnTo),
 
     async signOut() {
+      sessionGeneration += 1;
+      inFlightRefresh = null;
       await persistSession(null);
       callbacks?.onUserChange(null);
     },

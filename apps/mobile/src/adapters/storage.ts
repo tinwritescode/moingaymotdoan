@@ -16,6 +16,7 @@ export const STORAGE_KEYS = {
   scale: SCALE_STORAGE_KEY,
   locale: "kt:locale:v1",
   guestHistory: "kt:guest-history:v1",
+  userSnapshotPrefix: "kt:user-snapshot:v1:",
   pendingHistory: "kt:pending-history:v1",
   streak: "kt:streak:v1",
   reminderEnabled: "kt:reminder-enabled:v1",
@@ -47,6 +48,7 @@ function loadDefaultAsyncStorage(): AsyncStorageLike {
 export class CachedAsyncStorageStore {
   private readonly cache = new Map<string, string>();
   private readonly dirtyKeys = new Set<string>();
+  private readonly keyWriteChains = new Map<string, Promise<void>>();
   private readonly pendingWrites = new Set<Promise<void>>();
   private hydrated = false;
   private hydratePromise: Promise<void> | null = null;
@@ -103,11 +105,11 @@ export class CachedAsyncStorageStore {
     this.dirtyKeys.add(key);
     if (value === null) {
       this.cache.delete(key);
-      this.trackWrite(() => this.resolveBackend().removeItem(key));
+      this.trackWrite(key, () => this.resolveBackend().removeItem(key));
       return;
     }
     this.cache.set(key, value);
-    this.trackWrite(() => this.resolveBackend().setItem(key, value));
+    this.trackWrite(key, () => this.resolveBackend().setItem(key, value));
   }
 
   remove(key: string): void {
@@ -121,15 +123,21 @@ export class CachedAsyncStorageStore {
     }
   }
 
-  private trackWrite(run: () => Promise<void>): void {
-    const task = Promise.resolve()
+  /** Serializes disk writes per key so rapid successive mutations never land out of order. */
+  private trackWrite(key: string, run: () => Promise<void>): void {
+    const previous = this.keyWriteChains.get(key) ?? Promise.resolve();
+    const task = previous
       .then(run)
       .catch(() => {
         // Never crash callers on disk write errors; in-memory state remains consistent.
       })
       .finally(() => {
         this.pendingWrites.delete(task);
+        if (this.keyWriteChains.get(key) === task) {
+          this.keyWriteChains.delete(key);
+        }
       });
+    this.keyWriteChains.set(key, task);
     this.pendingWrites.add(task);
   }
 }
@@ -163,6 +171,12 @@ function isPendingMutation(value: unknown): value is PendingHistoryMutation {
   if (!isObjectRecord(value) || typeof value.kind !== "string" || typeof value.queuedAt !== "string") {
     return false;
   }
+  if ("id" in value && value.id !== undefined && typeof value.id !== "string") {
+    return false;
+  }
+  if ("userId" in value && value.userId !== undefined && typeof value.userId !== "string") {
+    return false;
+  }
   switch (value.kind) {
     case "visit":
     case "complete":
@@ -172,6 +186,42 @@ function isPendingMutation(value: unknown): value is PendingHistoryMutation {
     default:
       return false;
   }
+}
+
+export type MobileUserSnapshotCache = {
+  read(userId: string): HistorySnapshot | null;
+  write(userId: string, snapshot: HistorySnapshot): void;
+  clear(userId: string): void;
+};
+
+/** Per-user offline snapshot cache so cold-starting while signed in & offline preserves history & streak. */
+export function createMobileUserSnapshotCache(
+  store: CachedAsyncStorageStore = mobileStorage,
+  keyPrefix: string = STORAGE_KEYS.userSnapshotPrefix,
+): MobileUserSnapshotCache {
+  const keyFor = (userId: string) => `${keyPrefix}${userId}`;
+  return {
+    read(userId: string): HistorySnapshot | null {
+      const raw = store.get(keyFor(userId));
+      if (!raw) return null;
+      try {
+        const parsed: unknown = JSON.parse(raw);
+        if (!isObjectRecord(parsed)) return null;
+        return {
+          progress: Array.isArray(parsed.progress) ? parsed.progress : [],
+          logs: Array.isArray(parsed.logs) ? parsed.logs : [],
+        };
+      } catch {
+        return null;
+      }
+    },
+    write(userId: string, snapshot: HistorySnapshot): void {
+      store.set(keyFor(userId), JSON.stringify(snapshot));
+    },
+    clear(userId: string): void {
+      store.remove(keyFor(userId));
+    },
+  };
 }
 
 /** Synchronous `LocalHistoryStore` backed by `CachedAsyncStorageStore`. */

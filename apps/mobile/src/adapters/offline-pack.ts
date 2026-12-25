@@ -68,15 +68,77 @@ export function packFileName(locale: Locale): string {
 /**
  * Escapes arbitrary user input into a safe FTS5 prefix-search query so quotes, colons,
  * hyphens, or boolean keywords never trigger an SQLite FTS5 syntax error.
+ * Replaces punctuation/hyphens with spaces BEFORE splitting so hyphenated Vietnamese Bible
+ * names ("Giê-hô-va", "Thi-thiên", "A-đam", "Ê-đen") match `unicode61` FTS5 tokens cleanly.
  */
 export function sanitizeFtsQuery(raw: string): string {
   const tokens = raw
+    .replace(/["'*^():-]+/gu, " ")
     .trim()
     .split(/\s+/u)
-    .map((t) => t.replace(/["'*^():-]/gu, "").trim())
     .filter((t) => t.length > 0);
   if (tokens.length === 0) return "";
   return tokens.map((token) => `"${token}"*`).join(" ");
+}
+
+/** Minimal file seam for testable atomic pack swaps with rollback. */
+export type PackSwapFileLike = {
+  readonly exists: boolean;
+  move(dest: PackSwapFileLike): void | Promise<void>;
+  delete(): void;
+};
+
+/**
+ * Safely replaces an installed pack file with a verified downloaded `.tmp` file:
+ * backs up any existing pack to `.bak`, moves `.tmp` into place, runs `verifyInstalled`,
+ * and restores `.bak` if either the move or verification fails.
+ */
+export async function swapPackFilesAtomically(args: {
+  tmpFile: PackSwapFileLike;
+  destFile: PackSwapFileLike;
+  bakFile: PackSwapFileLike;
+  beforeRollback?: () => Promise<void>;
+  verifyInstalled: () => Promise<boolean>;
+}): Promise<void> {
+  const { tmpFile, destFile, bakFile, beforeRollback, verifyInstalled } = args;
+  if (bakFile.exists) {
+    bakFile.delete();
+  }
+
+  const hadExisting = destFile.exists;
+  if (hadExisting) {
+    await destFile.move(bakFile);
+  }
+
+  try {
+    await tmpFile.move(destFile);
+    const verified = await verifyInstalled();
+    if (!verified) {
+      throw new Error("Installed offline pack failed verification");
+    }
+    if (bakFile.exists) {
+      try {
+        bakFile.delete();
+      } catch {
+        // Non-fatal stale backup cleanup failure.
+      }
+    }
+  } catch (err) {
+    if (beforeRollback) {
+      await beforeRollback().catch(() => {});
+    }
+    if (destFile.exists) {
+      try {
+        destFile.delete();
+      } catch {
+        // ignore
+      }
+    }
+    if (hadExisting && bakFile.exists) {
+      await bakFile.move(destFile);
+    }
+    throw err;
+  }
 }
 
 function isObjectRecord(value: unknown): value is Record<string, unknown> {
@@ -126,6 +188,9 @@ export async function fetchOfflinePackManifest(
   manifestUrl: string = getOfflinePackManifestUrl(),
   fetchImpl: typeof fetch = (...args) => fetch(...args),
 ): Promise<OfflinePackManifest> {
+  if (!manifestUrl.trim()) {
+    throw new Error("Offline pack URL is not configured");
+  }
   const res = await fetchImpl(manifestUrl);
   if (!res.ok) {
     throw new Error(`HTTP ${res.status}`);
@@ -293,11 +358,28 @@ export async function downloadOfflinePack(
 
     await closePackHandle(locale);
     const destFile = getPackFile(locale);
-    if (destFile.exists) destFile.delete();
-    await tmpFile.move(destFile);
+    const bakFile = new File(dir, `${packFileName(locale)}.bak`);
 
-    onProgress?.({ bytesWritten: destFile.size, totalBytes: destFile.size, fraction: 1 });
-    return getOfflinePackStatus(locale);
+    let verifiedStatus: OfflinePackStatus | null = null;
+    await swapPackFilesAtomically({
+      tmpFile,
+      destFile,
+      bakFile,
+      beforeRollback: () => closePackHandle(locale),
+      verifyInstalled: async () => {
+        const status = await getOfflinePackStatus(locale);
+        verifiedStatus = status;
+        return status.installed;
+      },
+    });
+
+    const finalStatus = verifiedStatus ?? (await getOfflinePackStatus(locale));
+    onProgress?.({
+      bytesWritten: finalStatus.fileSizeBytes,
+      totalBytes: finalStatus.fileSizeBytes,
+      fraction: 1,
+    });
+    return finalStatus;
   } catch (err) {
     if (tmpFile.exists) {
       try {
@@ -318,7 +400,7 @@ export async function removeOfflinePack(locale: Locale): Promise<void> {
   const { File } = getFileSystemModule();
   const dir = getPackDirectory();
   const baseName = packFileName(locale);
-  for (const suffix of ["", "-wal", "-shm", ".tmp"]) {
+  for (const suffix of ["", "-wal", "-shm", ".tmp", ".bak"]) {
     const candidate = new File(dir, `${baseName}${suffix}`);
     if (candidate.exists) {
       try {
@@ -351,7 +433,7 @@ export async function searchOfflineChapters(
       snippet: string;
     }>(
       `SELECT book_slug, book_name, chapter_number, title,
-              snippet(chapters_fts, 4, '', '', '…', 18) AS snippet
+              snippet(chapters_fts, -1, '', '', '…', 18) AS snippet
        FROM chapters_fts
        WHERE chapters_fts MATCH ?
        ORDER BY bm25(chapters_fts)

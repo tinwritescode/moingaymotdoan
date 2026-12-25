@@ -62,11 +62,11 @@ export function AudioBeatPlayer({ url, label, subtitle }: AudioBeatPlayerProps) 
   const [retryCount, setRetryCount] = useState(0);
   const autoPlayOnRetryRef = useRef(false);
 
-  // Allow playback even when the iOS silent switch is active.
+  // Allow playback in silent mode and when the device screen locks (matches `app.config.ts`).
   useEffect(() => {
     void setAudioModeAsync({
       playsInSilentMode: true,
-      shouldPlayInBackground: false,
+      shouldPlayInBackground: true,
       interruptionMode: "doNotMix",
     }).catch(() => {});
   }, []);

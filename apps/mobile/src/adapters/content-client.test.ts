@@ -4,10 +4,13 @@ import type { KtddDataset, ThanhCaDataset, TinDieuDataset, TvchhDataset } from "
 import { describe, expect, it, vi } from "vitest";
 import { cacheFileKey, createMobileContentClient, type JsonDiskCache } from "./content-client";
 import {
+  fetchOfflinePackManifest,
   parseOfflinePackManifest,
   resolvePackDownloadUrl,
   sanitizeFtsQuery,
+  swapPackFilesAtomically,
   type OfflinePackReader,
+  type PackSwapFileLike,
 } from "./offline-pack";
 
 const SAMPLE_TOC: Toc = {
@@ -133,12 +136,103 @@ describe("createMobileContentClient hybrid cache", () => {
 
     await expect(client.getToc("en")).rejects.toThrow("Offline");
   });
+
+  it("falls back to disk cache on remote 5xx errors while returning null on 404", async () => {
+    const sqlite = createEmptySqliteReader();
+    const remote = createStubRemote();
+    const disk = createMemoryDiskCache();
+
+    const client = createMobileContentClient({
+      sqliteReader: sqlite,
+      remoteClient: remote,
+      diskCache: disk,
+    });
+
+    // Populate disk cache with a valid chapter first.
+    expect(await client.getChapter({ slug: "sang-the-ky", number: 1, locale: "vi" })).toEqual(
+      SAMPLE_CHAPTER,
+    );
+
+    // Server returns HTTP 500 -> remote throws -> disk cache serves cached chapter.
+    vi.mocked(remote.getChapter).mockRejectedValueOnce(new Error("HTTP 500"));
+    expect(await client.getChapter({ slug: "sang-the-ky", number: 1, locale: "vi" })).toEqual(
+      SAMPLE_CHAPTER,
+    );
+
+    // Server returns 404 -> remote returns null -> client returns null (not stale cache).
+    vi.mocked(remote.getChapter).mockResolvedValueOnce(null);
+    expect(await client.getChapter({ slug: "sang-the-ky", number: 999, locale: "vi" })).toBeNull();
+  });
 });
 
 describe("offline-pack pure helpers", () => {
-  it("sanitizes arbitrary input into safe FTS5 prefix queries", () => {
+  it("sanitizes arbitrary input and hyphenated Vietnamese Bible names into FTS5 prefix queries", () => {
     expect(sanitizeFtsQuery('  "bình an" (Chúa) : 123* ')).toBe('"bình"* "an"* "Chúa"* "123"*');
-    expect(sanitizeFtsQuery('   """   ')).toBe("");
+    expect(sanitizeFtsQuery("Giê-hô-va")).toBe('"Giê"* "hô"* "va"*');
+    expect(sanitizeFtsQuery("Thi-thiên 23")).toBe('"Thi"* "thiên"* "23"*');
+    expect(sanitizeFtsQuery("A-đam và Ê-đen")).toBe('"A"* "đam"* "và"* "Ê"* "đen"*');
+    expect(sanitizeFtsQuery('   """ ---  ')).toBe("");
+  });
+
+  it("rejects manifest fetch cleanly when no pack URL is configured", async () => {
+    await expect(fetchOfflinePackManifest("")).rejects.toThrow("not configured");
+  });
+
+  it("swaps pack files atomically and rolls back .bak on failed verification or move", async () => {
+    const createFakeFile = (initialContent: string | null) => {
+      let content = initialContent;
+      const file: PackSwapFileLike & { content: () => string | null } = {
+        get exists() {
+          return content !== null;
+        },
+        content: () => content,
+        move(dest) {
+          const target = dest as typeof file & { _set?: (v: string | null) => void };
+          if (target._set) {
+            target._set(content);
+          }
+          content = null;
+        },
+        delete() {
+          content = null;
+        },
+      };
+      (file as typeof file & { _set: (v: string | null) => void })._set = (v) => {
+        content = v;
+      };
+      return file;
+    };
+
+    // Happy path: replaces v1 with v2 and removes backup.
+    const tmpOk = createFakeFile("v2-db");
+    const destOk = createFakeFile("v1-db");
+    const bakOk = createFakeFile(null);
+    await swapPackFilesAtomically({
+      tmpFile: tmpOk,
+      destFile: destOk,
+      bakFile: bakOk,
+      verifyInstalled: async () => true,
+    });
+    expect(destOk.content()).toBe("v2-db");
+    expect(bakOk.exists).toBe(false);
+
+    // Verification failure: rolls back v1 cleanly from .bak.
+    const tmpBad = createFakeFile("corrupt-v2");
+    const destBad = createFakeFile("v1-db");
+    const bakBad = createFakeFile(null);
+    const beforeRollback = vi.fn(async () => {});
+    await expect(
+      swapPackFilesAtomically({
+        tmpFile: tmpBad,
+        destFile: destBad,
+        bakFile: bakBad,
+        beforeRollback,
+        verifyInstalled: async () => false,
+      }),
+    ).rejects.toThrow("failed verification");
+    expect(beforeRollback).toHaveBeenCalledTimes(1);
+    expect(destBad.content()).toBe("v1-db");
+    expect(bakBad.exists).toBe(false);
   });
 
   it("parses valid manifest.json and resolves relative .db URLs", () => {

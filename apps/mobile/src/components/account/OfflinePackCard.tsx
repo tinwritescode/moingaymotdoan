@@ -13,6 +13,7 @@ import {
   type OfflinePackProgress,
   type OfflinePackStatus,
 } from "../../adapters";
+import { getOfflinePackManifestUrl } from "../../config/env";
 import { useLocale, useTheme } from "../../providers";
 import { Button, Card } from "../ui";
 import { formatFileSize } from "./profile-helpers";
@@ -72,20 +73,11 @@ const COPY = {
   },
 } as const;
 
-function isPackUrlExplicitlyConfigured(): boolean {
-  const configured = (
-    process.env.EXPO_PUBLIC_OFFLINE_PACK_URL ??
-    process.env.EXPO_PUBLIC_PACK_MANIFEST_URL ??
-    ""
-  ).trim();
-  return configured.length > 0;
-}
-
 export function OfflinePackCard() {
   const { palette, isDark } = useTheme();
   const { locale, t } = useLocale();
   const copy = COPY[locale];
-  const packUrlConfigured = isPackUrlExplicitlyConfigured();
+  const packUrlConfigured = getOfflinePackManifestUrl().length > 0;
 
   const [statuses, setStatuses] = useState<Partial<Record<Locale, OfflinePackStatus>>>({});
   const [progressByLocale, setProgressByLocale] = useState<

@@ -9,6 +9,17 @@ export type HttpHistoryAdapterOptions = {
   fetchImpl?: typeof fetch;
 };
 
+/** Typed HTTP status error preserving `status` alongside the canonical `"HTTP <status>"` message. */
+export class HttpStatusError extends Error {
+  readonly status: number;
+
+  constructor(status: number, message = `HTTP ${status}`) {
+    super(message);
+    this.name = "HttpStatusError";
+    this.status = status;
+  }
+}
+
 /** Authorized JSON requests to the history API, retrying once with a fresh token on 401. */
 function createAuthorizedRequest(options: HttpHistoryAdapterOptions) {
   const base = options.baseUrl.trim().replace(/\/+$/u, "");
@@ -16,6 +27,7 @@ function createAuthorizedRequest(options: HttpHistoryAdapterOptions) {
 
   async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     const exec = async (forceRefresh: boolean) => {
+      // Let retryable network/429/5xx errors thrown by getAccessToken propagate so the engine can queue them offline.
       const token = await options.getAccessToken(forceRefresh);
       if (!token) throw new Error("Session expired");
       const headers = new Headers(init.headers);
@@ -31,7 +43,7 @@ function createAuthorizedRequest(options: HttpHistoryAdapterOptions) {
       res = await exec(true);
     }
     if (!res.ok) {
-      throw new Error(`HTTP ${res.status}`);
+      throw new HttpStatusError(res.status);
     }
     return (await res.json()) as T;
   }

@@ -58,7 +58,7 @@ describe("computeReminderSchedule", () => {
 
     expect(plan[0]?.fireDate.getDate()).toBe(26);
     expect(plan[0]?.fireDate.getHours()).toBe(21);
-    expect(plan[0]?.url).toBe("/en");
+    expect(plan[0]?.url).toBe("/(tabs)");
     expect(plan[0]?.title).toBe(messagesFor("en").streak.notifyAtRisk(12).title);
   });
 
@@ -145,5 +145,70 @@ describe("syncDailyReminder", () => {
     expect(res.count).toBe(3);
     expect(scheduled).toHaveLength(3);
     expect(res.nextFireDate?.getDate()).toBe(25);
+  });
+
+  it("serializes overlapping reminder syncs with latest-wins so disabling mid-flight never leaves stale reminders scheduled", async () => {
+    const scheduled: PlannedReminder[] = [];
+    let releaseFirstCancel!: () => void;
+    let markFirstCancelEntered!: () => void;
+    const firstCancelEntered = new Promise<void>((resolve) => {
+      markFirstCancelEntered = resolve;
+    });
+    let firstCancelBlocked = false;
+
+    const backend: NotificationsBackend = {
+      getPermissionStatus: vi.fn(async () => "granted" as const),
+      ensureChannel: vi.fn(async () => {}),
+      cancelExisting: vi.fn(async () => {
+        if (!firstCancelBlocked) {
+          firstCancelBlocked = true;
+          markFirstCancelEntered();
+          await new Promise<void>((resolve) => {
+            releaseFirstCancel = resolve;
+          });
+        }
+        scheduled.length = 0;
+      }),
+      schedule: vi.fn(async (item) => {
+        scheduled.push(item);
+      }),
+    };
+
+    const enablePromise = syncDailyReminder(
+      {
+        enabled: true,
+        remindHour: 20,
+        locale: "vi",
+        streakDays: 5,
+        readToday: false,
+        now: new Date(2026, 11, 25, 14, 0, 0),
+        horizonDays: 3,
+      },
+      backend,
+    );
+
+    // Wait until the first sync is actively mid-flight inside `cancelExisting`.
+    await firstCancelEntered;
+
+    // User toggles reminders OFF while the first sync is still in flight.
+    const disablePromise = syncDailyReminder(
+      {
+        enabled: false,
+        remindHour: 20,
+        locale: "vi",
+        streakDays: 5,
+        readToday: false,
+        now: new Date(2026, 11, 25, 14, 0, 0),
+        horizonDays: 3,
+      },
+      backend,
+    );
+
+    releaseFirstCancel();
+
+    const [firstRes, secondRes] = await Promise.all([enablePromise, disablePromise]);
+    expect(firstRes.scheduled).toBe(false);
+    expect(secondRes.scheduled).toBe(false);
+    expect(scheduled).toHaveLength(0);
   });
 });

@@ -32,6 +32,7 @@ import { AppState, type AppStateStatus } from "react-native";
 import {
   createMobileLocalHistoryStore,
   createMobilePendingHistoryQueue,
+  createMobileUserSnapshotCache,
 } from "../adapters/storage";
 import { getHistoryApiUrl } from "../config/env";
 import { useAuth } from "./AuthProvider";
@@ -103,6 +104,7 @@ export function HistoryProvider({
     ownedEngineRef.current = createHistoryEngine({
       local: createMobileLocalHistoryStore(),
       pendingQueue: createMobilePendingHistoryQueue(),
+      userCache: createMobileUserSnapshotCache(),
       remote: baseUrl
         ? createHttpHistoryAdapter({
             baseUrl,
@@ -129,31 +131,32 @@ export function HistoryProvider({
     return unsubscribe;
   }, [engine]);
 
-  const wasSignedInRef = useRef(false);
+  const activeUserIdRef = useRef<string | null>(null);
   const userId = auth.user?.id ?? null;
 
   useEffect(() => {
     if (!state.hydrated) return;
+    const prevUserId = activeUserIdRef.current;
     if (userId) {
-      wasSignedInRef.current = true;
+      if (prevUserId && prevUserId !== userId) {
+        engine.deactivateUser();
+      }
+      activeUserIdRef.current = userId;
       void engine.activateUser(userId);
-    } else if (wasSignedInRef.current) {
-      wasSignedInRef.current = false;
+    } else if (prevUserId) {
+      activeUserIdRef.current = null;
       engine.deactivateUser();
     }
   }, [engine, state.hydrated, userId]);
 
-  // Flush offline outbox and refresh cloud history whenever the app returns to foreground.
+  // Refresh cloud history (which also flushes any pending offline outbox mutations) on foreground resume.
   useEffect(() => {
     let lastAppState: AppStateStatus | string | null | undefined = AppState.currentState;
     const subscription = AppState.addEventListener("change", (nextState) => {
       const becameActive = lastAppState !== "active" && nextState === "active";
       lastAppState = nextState;
       if (!becameActive) return;
-      void (async () => {
-        await engine.flushPending();
-        await engine.refresh();
-      })();
+      void engine.refresh();
     });
     return () => subscription.remove();
   }, [engine]);

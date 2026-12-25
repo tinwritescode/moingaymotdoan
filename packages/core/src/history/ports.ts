@@ -16,11 +16,28 @@ export type LocalHistoryStore = {
   clear(): void;
 };
 
-/** Offline outbox entry queued when a signed-in remote write fails due to a network error. */
+/** Optional per-user persistent snapshot cache seam for instant offline cold starts while signed in. */
+export type UserHistoryCache = {
+  read(userId: string): HistorySnapshot | null;
+  write(userId: string, snapshot: HistorySnapshot): void;
+  clear(userId: string): void;
+};
+
+/** Common ownership and identity metadata attached to every offline outbox entry. */
+export type PendingHistoryMutationMeta = {
+  /** Stable unique identifier used to remove a settled mutation without clobbering concurrent enqueues. */
+  id: string;
+  /** Authenticated owner of this mutation; entries whose `userId` does not match the active user are never flushed. */
+  userId: string;
+  /** ISO timestamp when the mutation was queued. */
+  queuedAt: string;
+};
+
+/** Offline outbox entry queued when a signed-in remote write fails due to a retryable error. */
 export type PendingHistoryMutation =
-  | { kind: "visit"; payload: VisitPayload; queuedAt: string }
-  | { kind: "complete"; payload: CompletePayload; queuedAt: string }
-  | { kind: "delete_log"; logId: string; queuedAt: string };
+  | (PendingHistoryMutationMeta & { kind: "visit"; payload: VisitPayload })
+  | (PendingHistoryMutationMeta & { kind: "complete"; payload: CompletePayload })
+  | (PendingHistoryMutationMeta & { kind: "delete_log"; logId: string });
 
 /**
  * Optional client offline outbox seam for signed-in users (e.g. AsyncStorage/SQLite on mobile,

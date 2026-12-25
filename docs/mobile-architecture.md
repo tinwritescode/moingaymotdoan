@@ -87,7 +87,7 @@ EXPO_PUBLIC_WORKOS_CLIENT_ID=client_...
 EXPO_PUBLIC_WORKOS_API_HOSTNAME=        # optional custom Auth domain; blank uses api.workos.com
 EXPO_PUBLIC_HISTORY_API_URL=https://<branch>-history.compute.<region>.aws.neon.tech
 EXPO_PUBLIC_CONTENT_BASE_URL=https://moingaymotdoan.xyz
-EXPO_PUBLIC_PACK_MANIFEST_URL=https://moingaymotdoan.xyz/mobile-pack/manifest.json
+EXPO_PUBLIC_OFFLINE_PACK_URL=           # optional hosted manifest.json (GitHub Releases / Cloudflare R2); blank uses automatic per-chapter JSON disk cache
 ```
 Leaving auth/API variables blank keeps the app fully functional in **guest-first offline/local mode**.
 
@@ -131,7 +131,10 @@ node scripts/build-mobile-pack.mjs --out dist/mobile-pack --locales vi,en
 - `mood_index` & `moods` — serialized `MoodIndex` & `MoodView` rows
 - `worship` — serialized `thanh-ca`, `tvchh`, `ktdd`, `tin-dieu` datasets
 
-**Mobile Read Strategy:** Open local SQLite pack via `expo-sqlite` when installed (instant offline reads + FTS5 search); fall back transparently to `createContentClient` against `EXPO_PUBLIC_CONTENT_BASE_URL/data/*.json` before the user downloads a pack.
+**Publishing & Mobile Read Strategy:**
+1. The static Vercel web build (`apps/web/dist/client`) does **not** ship multi-MB `.db` files; upload the generated `dist/mobile-pack/` files (`manifest.json`, `moingaymotdoan-vi.db`, `moingaymotdoan-en.db`) to a static file host such as **GitHub Releases** or **Cloudflare R2**.
+2. Set `EXPO_PUBLIC_OFFLINE_PACK_URL` in `apps/mobile/.env` (or EAS build env) to the hosted `manifest.json` URL. When left blank (default), the app stays 100% functional using automatic per-chapter JSON disk caching (`expo-file-system`) for every opened chapter, mood, and worship dataset without issuing any 404 pack requests.
+3. When an offline SQLite pack is installed, the mobile content client opens it via `expo-sqlite` first (instant zero-network reads + FTS5 full-text search) and falls back transparently to `createContentClient` + disk cache otherwise.
 
 ---
 

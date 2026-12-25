@@ -12,6 +12,7 @@ import {
   CachedAsyncStorageStore,
   createMobileLocalHistoryStore,
   createMobilePendingHistoryQueue,
+  createMobileUserSnapshotCache,
   readStorage,
   writeStorage,
   type AsyncStorageLike,
@@ -86,6 +87,48 @@ describe("CachedAsyncStorageStore", () => {
 
     expect(store.get("kt:theme:v1")).toBe("lotus");
     expect(store.get("kt:locale:v1")).toBe("en");
+  });
+
+  it("serializes rapid concurrent writes per key so disk persistence never lands out of order", async () => {
+    const writes: string[] = [];
+    let releaseFirst!: () => void;
+    let firstStarted = false;
+
+    const slowFirstBackend: AsyncStorageLike = {
+      async getAllKeys() {
+        return [];
+      },
+      async multiGet() {
+        return [];
+      },
+      async setItem(_key, value) {
+        if (!firstStarted) {
+          firstStarted = true;
+          await new Promise<void>((resolve) => {
+            releaseFirst = resolve;
+          });
+        }
+        writes.push(value);
+      },
+      async removeItem() {
+        writes.push("<removed>");
+      },
+    };
+
+    const store = new CachedAsyncStorageStore(slowFirstBackend);
+    await store.hydrate();
+
+    store.set("kt:theme:v1", "first");
+    store.set("kt:theme:v1", "second");
+    store.set("kt:theme:v1", null);
+
+    // Wait a microtask to ensure the first write is awaiting releaseFirst while later writes wait in queue.
+    await Promise.resolve();
+    expect(writes).toEqual([]);
+
+    releaseFirst();
+    await store.flush();
+    expect(writes).toEqual(["first", "second", "<removed>"]);
   });
 });
 
@@ -194,5 +237,57 @@ describe("mobile local history store & offline outbox queue", () => {
     expect(cloud.progress).toHaveLength(1);
     expect(cloud.progress[0]?.itemKey).toBe(key);
     expect(cloud.progress[0]?.completed).toBe(true);
+  });
+
+  it("preserves optional id and userId fields on pending queue roundtrip and caches per-user snapshots offline", async () => {
+    const backend = createFakeAsyncStorage();
+    const store = new CachedAsyncStorageStore(backend);
+    await store.hydrate();
+
+    const pendingQueue = createMobilePendingHistoryQueue(store);
+    const taggedMutation = {
+      id: "mut_1",
+      userId: "user_a",
+      kind: "delete_log",
+      logId: "42",
+      queuedAt: "2026-12-25T10:00:00.000Z",
+    } as unknown as PendingHistoryMutation;
+
+    pendingQueue.enqueue(taggedMutation);
+    const restored = (await pendingQueue.read()) as unknown as Array<Record<string, unknown>>;
+    expect(restored).toHaveLength(1);
+    expect(restored[0]).toMatchObject({
+      id: "mut_1",
+      userId: "user_a",
+      kind: "delete_log",
+      logId: "42",
+    });
+
+    const userCache = createMobileUserSnapshotCache(store);
+    expect(userCache.read("user_a")).toBeNull();
+    userCache.write("user_a", {
+      progress: [
+        {
+          kind: "chapter",
+          itemKey: chapterItemKey("thi-thien", 23),
+          title: "Thi-thiên 23",
+          subtitle: "Đấng chăn giữ",
+          bookSlug: "thi-thien",
+          chapter: 23,
+          completed: true,
+          completedAt: "2026-12-25T08:00:00.000Z",
+          firstReadAt: "2026-12-25T08:00:00.000Z",
+          lastReadAt: "2026-12-25T08:00:00.000Z",
+          readCount: 1,
+        },
+      ],
+      logs: [],
+    });
+
+    expect(userCache.read("user_a")?.progress).toHaveLength(1);
+    expect(userCache.read("user_b")).toBeNull();
+
+    userCache.clear("user_a");
+    expect(userCache.read("user_a")).toBeNull();
   });
 });
