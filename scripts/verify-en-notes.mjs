@@ -11,8 +11,8 @@ const CONTENT_VI = join(ROOT, "content");
 const CONTENT_EN = join(ROOT, "content-en");
 const BIBLE_EN = join(ROOT, "data", "bible-en");
 
-// Parse canonical book table from lib/content/books.ts directly (pure Node, no bundler needed).
-const booksSrc = readFileSync(join(ROOT, "lib", "content", "books.ts"), "utf8");
+// Parse canonical book table from packages/core/src/content/books.ts directly (pure Node, no bundler needed).
+const booksSrc = readFileSync(join(ROOT, "packages", "core", "src", "content", "books.ts"), "utf8");
 const slugify = (name) =>
   name
     .normalize("NFD")

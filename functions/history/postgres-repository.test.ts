@@ -1,6 +1,6 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import type { VisitPayload } from "../../lib/history/types";
+import type { VisitPayload } from "@moingaymotdoan/core/history";
 import { PrismaClient } from "./generated/prisma/client";
 import { createPostgresHistoryRepository, fromDateKey, toDateKey } from "./postgres-repository";
 

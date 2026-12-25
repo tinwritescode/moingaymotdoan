@@ -1,7 +1,7 @@
 import { attachDatabasePool } from "@neon/functions";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
-import type { OriginPolicy } from "../../lib/history/ports";
+import type { OriginPolicy } from "@moingaymotdoan/core/history";
 import { createHistoryApp } from "./app";
 import { PrismaClient } from "./generated/prisma/client";
 import { createJwksTokenVerifier, createWorkosTokenVerifier } from "./jwks-verifier";

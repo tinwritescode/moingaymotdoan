@@ -1,15 +1,16 @@
-import { MAX_LOGS, MAX_PROGRESS } from "../../lib/history/contract";
-import type { HistoryRepository } from "../../lib/history/ports";
-import { mergeMarks, type StreakMarks } from "../../lib/streak/marks";
 import {
+  MAX_LOGS,
+  MAX_PROGRESS,
   progressMapKey,
   type HistoryKind,
+  type HistoryRepository,
   type HistorySnapshot,
   type ReadingLog,
   type ReadingProgress,
   type VisitMutationResult,
   type VisitPayload,
-} from "../../lib/history/types";
+} from "@moingaymotdoan/core/history";
+import { mergeMarks, type StreakMarks } from "@moingaymotdoan/core/streak";
 import type { PrismaClient } from "./generated/prisma/client";
 import { lockStreakMarks, setCompleted, syncLogs, syncProgress, upsertVisit } from "./generated/prisma/sql";
 

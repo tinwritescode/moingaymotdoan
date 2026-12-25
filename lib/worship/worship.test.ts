@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeSearch } from "../moods/search";
+import { normalizeSearch } from "@moingaymotdoan/core/moods";
 import {
   buildCreedSlides,
   buildHymnSlides,

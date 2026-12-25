@@ -1,9 +1,15 @@
 import { createHash } from "node:crypto";
-import type { ChapterView, Content, Inline, Ref, TocBook, Verse } from "../content";
-import { testamentOf } from "../content/books";
-import { verseLabel } from "../content/refs";
-import type { Locale } from "../i18n/locale";
-import { aiNotice } from "../notice";
+import {
+  testamentOf,
+  verseLabel,
+  type ChapterView,
+  type Content,
+  type Inline,
+  type Ref,
+  type TocBook,
+  type Verse,
+} from "@moingaymotdoan/core/content";
+import { aiNotice, type Locale } from "@moingaymotdoan/core/i18n";
 import type { Bundle } from "./bundles";
 import { zip } from "./zip";
 

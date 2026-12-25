@@ -5,10 +5,12 @@ import {
   normalizeSyncPayload,
   normalizeVisitPayload,
   NUMERIC_ID_RE,
-} from "../../lib/history/contract";
-import type { HistoryRepository, OriginPolicy, TokenVerifier } from "../../lib/history/ports";
-import { parseProfile } from "../../lib/profile/profile";
-import { parseMarks } from "../../lib/streak/marks";
+  type HistoryRepository,
+  type OriginPolicy,
+  type TokenVerifier,
+} from "@moingaymotdoan/core/history";
+import { parseProfile } from "@moingaymotdoan/core/profile";
+import { parseMarks } from "@moingaymotdoan/core/streak";
 import { createPushRoutes, type PushDeps } from "./push-routes";
 
 export type HistoryAppDeps = {

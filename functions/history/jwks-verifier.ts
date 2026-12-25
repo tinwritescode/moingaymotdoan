@@ -1,5 +1,5 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
-import type { TokenVerifier } from "../../lib/history/ports";
+import type { TokenVerifier } from "@moingaymotdoan/core/history";
 
 export type JwksVerifierConfig = {
   jwksUrl: string;

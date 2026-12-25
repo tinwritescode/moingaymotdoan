@@ -1,40 +1,38 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Locale } from "../i18n/locale";
-import { chaptersOf, type Bible } from "./bible";
-import { bookBySlug, booksFor, type Book } from "./books";
-import { parseNote, type Note, type Opinion, type Section } from "./note";
-import { lookupRef, type Ref, type Verse } from "./refs";
+import {
+  bookBySlug,
+  booksFor,
+  chaptersOf,
+  lookupRef,
+  parseNote,
+  type Bible,
+  type Book,
+  type ChapterLink,
+  type ChapterView,
+  type Content,
+  type Note,
+  type TocBook,
+  type TocChapter,
+} from "@moingaymotdoan/core/content";
+import type { Locale } from "@moingaymotdoan/core/i18n";
+import { resolveRepoRoot } from "../repo-root";
 
-export type { Book } from "./books";
-export type { Inline, Opinion, Section, SectionKey } from "./note";
-export type { Ref, Verse } from "./refs";
-
-export type TocChapter = {
-  number: number;
-  title: string;
-};
-export type TocBook = { book: Book; chapters: TocChapter[] };
-
-export type ChapterLink = { book: Book; number: number; title: string };
-export type ChapterView = {
-  book: Book;
-  number: number;
-  title: string;
-  verses: Verse[];
-  sections: Section[];
-  opinions: Opinion[];
-  /** May sit in another book: the reading order runs on across books. */
-  prev: ChapterLink | null;
-  next: ChapterLink | null;
-};
-
-export type Content = {
-  locale: Locale;
-  toc(): TocBook[];
-  chapter(args: { slug: string; number: number }): ChapterView | null;
-  lookup(args: { text: string; book?: Book }): Ref;
-};
+export type {
+  Book,
+  ChapterLink,
+  ChapterView,
+  Content,
+  Inline,
+  Opinion,
+  Ref,
+  Section,
+  SectionKey,
+  Toc,
+  TocBook,
+  TocChapter,
+  Verse,
+} from "@moingaymotdoan/core/content";
 
 function isChapters(x: unknown): x is string[][] {
   return (
@@ -108,19 +106,21 @@ export function createContent(args: { contentDir: string; bibleDir: string; loca
 
   return {
     locale,
-    toc() {
+    toc(): TocBook[] {
       return books
         .map((book) => ({
           book,
-          chapters: entriesOf(book).map(([number, note]) => ({
-            number,
-            title: note.title,
-          })),
+          chapters: entriesOf(book).map(
+            ([number, note]): TocChapter => ({
+              number,
+              title: note.title,
+            }),
+          ),
         }))
         .filter((b) => b.chapters.length > 0);
     },
 
-    chapter({ slug, number }) {
+    chapter({ slug, number }): ChapterView | null {
       const book = bookBySlug(slug, locale);
       if (!book) return null;
       const note = notes.get(book.code)?.get(number);
@@ -156,10 +156,11 @@ const cached: Partial<Record<Locale, Content>> = {};
  * Cached in production only; in dev it is re-read on every request so an edited note shows on reload.
  */
 export function getContent(locale: Locale = "vi"): Content {
+  const root = resolveRepoRoot();
   const load = () =>
     createContent({
-      contentDir: join(process.cwd(), locale === "en" ? "content-en" : "content"),
-      bibleDir: join(process.cwd(), "data", locale === "en" ? "bible-en" : "bible"),
+      contentDir: join(root, locale === "en" ? "content-en" : "content"),
+      bibleDir: join(root, "data", locale === "en" ? "bible-en" : "bible"),
       locale,
     });
   if (process.env.NODE_ENV !== "production") return load();

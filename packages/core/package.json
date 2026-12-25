@@ -1,0 +1,58 @@
+{
+  "name": "@moingaymotdoan/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./content": {
+      "types": "./src/content/index.ts",
+      "default": "./src/content/index.ts"
+    },
+    "./history": {
+      "types": "./src/history/index.ts",
+      "default": "./src/history/index.ts"
+    },
+    "./auth": {
+      "types": "./src/auth/index.ts",
+      "default": "./src/auth/index.ts"
+    },
+    "./streak": {
+      "types": "./src/streak/index.ts",
+      "default": "./src/streak/index.ts"
+    },
+    "./profile": {
+      "types": "./src/profile/index.ts",
+      "default": "./src/profile/index.ts"
+    },
+    "./i18n": {
+      "types": "./src/i18n/index.ts",
+      "default": "./src/i18n/index.ts"
+    },
+    "./moods": {
+      "types": "./src/moods/index.ts",
+      "default": "./src/moods/index.ts"
+    },
+    "./worship": {
+      "types": "./src/worship/index.ts",
+      "default": "./src/worship/index.ts"
+    },
+    "./reader": {
+      "types": "./src/reader/index.ts",
+      "default": "./src/reader/index.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "typescript": "^5",
+    "vitest": "^5.1.0"
+  }
+}

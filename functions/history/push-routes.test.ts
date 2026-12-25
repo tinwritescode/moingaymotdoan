@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { localClock, type PushRow, type PushSender, type PushStore } from "../../lib/streak/reminders";
-import { createMemoryHistoryRepository } from "../../lib/history/memory-adapters";
+import { createMemoryHistoryRepository } from "@moingaymotdoan/core/history";
+import { localClock, type PushRow, type PushSender, type PushStore } from "@moingaymotdoan/core/streak";
 import { createHistoryApp } from "./app";
 
 const ENDPOINT = "https://fcm.googleapis.com/fcm/send/abc";
