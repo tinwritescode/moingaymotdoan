@@ -334,10 +334,13 @@ export function createHistoryEngine(deps: HistoryEngineDeps): HistoryEngine {
   let sessionGeneration = 0;
   let activeUserId: string | null = null;
   let mutationCounter = 0;
+  let mutationEpoch = 0;
   const pendingSyntheticVisits = new Map<string, Promise<string | null>>();
   const deletedPendingSyntheticIds = new Set<string>();
   const persistedProgressKeys = new Set<string>();
   const inFlightSyntheticDeletes = new Set<Promise<void>>();
+  const inFlightItemChains = new Map<string, Promise<void>>();
+  const itemMutationVersion = new Map<string, number>();
   let activeFlush: { gen: number; promise: Promise<boolean> } | null = null;
   let queueOpChain: Promise<void> = Promise.resolve();
 
@@ -370,6 +373,29 @@ export function createHistoryEngine(deps: HistoryEngineDeps): HistoryEngine {
   const persistUserSnapshot = (userId: string | null, snapshot: HistorySnapshot) => {
     if (!userId || !userCache) return;
     userCache.write(userId, snapshot);
+  };
+
+  const bumpItemVersion = (key: string): number => {
+    const next = (itemMutationVersion.get(key) ?? 0) + 1;
+    itemMutationVersion.set(key, next);
+    return next;
+  };
+
+  /** Serializes direct signed-in mutations per `(kind, itemKey)` so older hung writes never clobber newer ones. */
+  const serializeItemMutation = <T>(key: string, run: () => Promise<T>): Promise<T> => {
+    const prev = inFlightItemChains.get(key) ?? Promise.resolve();
+    const next = prev.then(run, run);
+    const tracked = next.then(
+      () => undefined,
+      () => undefined,
+    );
+    inFlightItemChains.set(key, tracked);
+    void tracked.finally(() => {
+      if (inFlightItemChains.get(key) === tracked) {
+        inFlightItemChains.delete(key);
+      }
+    });
+    return next;
   };
 
   /** Serializes all read-modify-write operations on `pendingQueue` without holding the lock across network I/O. */
@@ -692,9 +718,20 @@ export function createHistoryEngine(deps: HistoryEngineDeps): HistoryEngine {
 
       const guest = mergeGuest ? deps.local.read() : EMPTY_HISTORY;
       const syncItems = mergeGuest ? buildSyncItems(guest) : [];
+      const startEpoch = mutationEpoch;
       const cloud = syncItems.length > 0 ? await remote.syncGuest(syncItems) : await remote.fetchHistory();
       if (gen !== sessionGeneration || activeUserId !== userId) return;
       if (syncItems.length > 0) deps.local.clear();
+
+      // If a local mutation started while `fetchHistory` / `syncGuest` was in flight, do not overwrite
+      // the fresher local snapshot or `userCache` with a stale server response.
+      if (mutationEpoch !== startEpoch) {
+        for (const p of cloud.progress) {
+          persistedProgressKeys.add(progressMapKey(p.kind, p.itemKey));
+        }
+        setState({ remoteActive: true, syncing: false, syncError: null });
+        return;
+      }
 
       persistedProgressKeys.clear();
       for (const p of cloud.progress) {
@@ -739,12 +776,15 @@ export function createHistoryEngine(deps: HistoryEngineDeps): HistoryEngine {
 
     const switchingUsers = activeUserId !== null && activeUserId !== userId;
     sessionGeneration += 1;
+    mutationEpoch += 1;
     const gen = sessionGeneration;
     activeUserId = userId;
     pendingSyntheticVisits.clear();
     deletedPendingSyntheticIds.clear();
     persistedProgressKeys.clear();
     inFlightSyntheticDeletes.clear();
+    inFlightItemChains.clear();
+    itemMutationVersion.clear();
     activeFlush = null;
 
     const cachedSnapshot = userCache?.read(userId) ?? null;
@@ -808,11 +848,14 @@ export function createHistoryEngine(deps: HistoryEngineDeps): HistoryEngine {
 
   const deactivateUser = (): void => {
     sessionGeneration += 1;
+    mutationEpoch += 1;
     activeUserId = null;
     pendingSyntheticVisits.clear();
     deletedPendingSyntheticIds.clear();
     persistedProgressKeys.clear();
     inFlightSyntheticDeletes.clear();
+    inFlightItemChains.clear();
+    itemMutationVersion.clear();
     activeFlush = null;
 
     // Keep userId-scoped outbox entries intact so transient session loss never destroys unsynced reads;
@@ -827,10 +870,12 @@ export function createHistoryEngine(deps: HistoryEngineDeps): HistoryEngine {
   };
 
   const recordVisit = async (rawInput: VisitInput): Promise<void> => {
+    mutationEpoch += 1;
     const input = normalizeVisitInput(rawInput);
     const at = now();
     const readDate = localDateKey(at);
     const key = progressMapKey(input.kind, input.itemKey);
+    const itemVer = bumpItemVersion(key);
 
     const prevProgress = state.snapshot.progress.find((p) => progressMapKey(p.kind, p.itemKey) === key);
     const prevLog = state.snapshot.logs.find(
@@ -859,30 +904,41 @@ export function createHistoryEngine(deps: HistoryEngineDeps): HistoryEngine {
       queuedAt: at.toISOString(),
     };
 
-    if (pendingQueue) {
-      const queuedBehind = await enqueueIfQueueNonEmpty(mutation, gen);
-      if (gen !== sessionGeneration || activeUserId !== userId) return;
-      if (queuedBehind.enqueued) {
-        if (!queuedBehind.flushAlreadyRunning) {
-          await flushQueueInternal(gen, userId);
-        }
-        return;
-      }
-    }
+    const requestPromise: Promise<string | null> = serializeItemMutation(key, async () => {
+      if (gen !== sessionGeneration || activeUserId !== userId) return null;
 
-    const requestPromise: Promise<string | null> = remote!
-      .recordVisit(payload)
-      .then((saved) => {
+      if (pendingQueue) {
+        const queuedBehind = await enqueueIfQueueNonEmpty(mutation, gen);
+        if (gen !== sessionGeneration || activeUserId !== userId) return null;
+        if (queuedBehind.enqueued) {
+          if (!queuedBehind.flushAlreadyRunning) {
+            await flushQueueInternal(gen, userId);
+          }
+          return null;
+        }
+      }
+
+      try {
+        const saved = await remote!.recordVisit(payload);
         if (gen !== sessionGeneration || activeUserId !== userId) return null;
         persistedProgressKeys.add(progressMapKey(saved.progress.kind, saved.progress.itemKey));
         const wasDeletedInFlight = deletedPendingSyntheticIds.has(synthId);
         deletedPendingSyntheticIds.delete(synthId);
-        const reconciled = reconcileVisitInSnapshot(state.snapshot, saved, { skipLog: wasDeletedInFlight });
-        setState({ syncError: null, snapshot: reconciled });
-        persistUserSnapshot(userId, reconciled);
+        if (itemMutationVersion.get(key) === itemVer) {
+          const reconciled = reconcileVisitInSnapshot(state.snapshot, saved, {
+            skipLog: wasDeletedInFlight,
+          });
+          setState({ syncError: null, snapshot: reconciled });
+          persistUserSnapshot(userId, reconciled);
+        } else if (!wasDeletedInFlight) {
+          // A newer mutation for this item superseded our progress state; still replace the synthetic log ID cleanly.
+          const logs = state.snapshot.logs.map((l) => (l.id === synthId ? saved.log : l));
+          const reconciled = { ...state.snapshot, logs };
+          setState({ syncError: null, snapshot: reconciled });
+          persistUserSnapshot(userId, reconciled);
+        }
         return saved.log.id;
-      })
-      .catch(async (err) => {
+      } catch (err) {
         if (gen !== sessionGeneration || activeUserId !== userId) return null;
         const wasDeletedInFlight = deletedPendingSyntheticIds.has(synthId);
         deletedPendingSyntheticIds.delete(synthId);
@@ -894,29 +950,33 @@ export function createHistoryEngine(deps: HistoryEngineDeps): HistoryEngine {
           return null;
         }
 
-        const rolledBack: HistorySnapshot = {
-          progress: restoreProgressRow(state.snapshot, input.kind, input.itemKey, prevProgress),
-          logs: restoreLogRow(state.snapshot, input.kind, input.itemKey, readDate, prevLog),
-        };
-        setState({ syncError: "visit_failed", snapshot: rolledBack });
-        persistUserSnapshot(userId, rolledBack);
-        return null;
-      })
-      .finally(() => {
-        if (pendingSyntheticVisits.get(synthId) === requestPromise) {
-          pendingSyntheticVisits.delete(synthId);
+        if (itemMutationVersion.get(key) === itemVer) {
+          const rolledBack: HistorySnapshot = {
+            progress: restoreProgressRow(state.snapshot, input.kind, input.itemKey, prevProgress),
+            logs: restoreLogRow(state.snapshot, input.kind, input.itemKey, readDate, prevLog),
+          };
+          setState({ syncError: "visit_failed", snapshot: rolledBack });
+          persistUserSnapshot(userId, rolledBack);
         }
-      });
+        return null;
+      }
+    }).finally(() => {
+      if (pendingSyntheticVisits.get(synthId) === requestPromise) {
+        pendingSyntheticVisits.delete(synthId);
+      }
+    });
 
     pendingSyntheticVisits.set(synthId, requestPromise);
     await requestPromise;
   };
 
   const toggleCompleted = async (rawInput: VisitInput & { completed: boolean }): Promise<void> => {
+    mutationEpoch += 1;
     const input = normalizeVisitInput(rawInput);
     const at = now();
     const readDate = localDateKey(at);
     const key = progressMapKey(input.kind, input.itemKey);
+    const itemVer = bumpItemVersion(key);
 
     const prevProgress = state.snapshot.progress.find((p) => progressMapKey(p.kind, p.itemKey) === key);
     const prevLog = state.snapshot.logs.find(
@@ -944,42 +1004,51 @@ export function createHistoryEngine(deps: HistoryEngineDeps): HistoryEngine {
       queuedAt: at.toISOString(),
     };
 
-    if (pendingQueue) {
-      const queuedBehind = await enqueueIfQueueNonEmpty(mutation, gen);
+    await serializeItemMutation(key, async () => {
       if (gen !== sessionGeneration || activeUserId !== userId) return;
-      if (queuedBehind.enqueued) {
-        if (!queuedBehind.flushAlreadyRunning) {
-          await flushQueueInternal(gen, userId);
-        }
-        return;
-      }
-    }
 
-    try {
-      const saved = await remote!.setCompleted(payload);
-      if (gen !== sessionGeneration || activeUserId !== userId) return;
-      persistedProgressKeys.add(progressMapKey(saved.progress.kind, saved.progress.itemKey));
-      const reconciled = reconcileProgressInSnapshot(state.snapshot, saved.progress);
-      setState({ syncError: null, snapshot: reconciled });
-      persistUserSnapshot(userId, reconciled);
-    } catch (err) {
-      if (gen !== sessionGeneration || activeUserId !== userId) return;
-      if (pendingQueue && isRetryableError(err)) {
-        await enqueueForUser(mutation, gen);
-        return;
+      if (pendingQueue) {
+        const queuedBehind = await enqueueIfQueueNonEmpty(mutation, gen);
+        if (gen !== sessionGeneration || activeUserId !== userId) return;
+        if (queuedBehind.enqueued) {
+          if (!queuedBehind.flushAlreadyRunning) {
+            await flushQueueInternal(gen, userId);
+          }
+          return;
+        }
       }
-      const rolledBack: HistorySnapshot = {
-        progress: restoreProgressRow(state.snapshot, input.kind, input.itemKey, prevProgress),
-        logs: prevProgress
-          ? state.snapshot.logs
-          : restoreLogRow(state.snapshot, input.kind, input.itemKey, readDate, prevLog),
-      };
-      setState({ syncError: "complete_failed", snapshot: rolledBack });
-      persistUserSnapshot(userId, rolledBack);
-    }
+
+      try {
+        const saved = await remote!.setCompleted(payload);
+        if (gen !== sessionGeneration || activeUserId !== userId) return;
+        persistedProgressKeys.add(progressMapKey(saved.progress.kind, saved.progress.itemKey));
+        if (itemMutationVersion.get(key) === itemVer) {
+          const reconciled = reconcileProgressInSnapshot(state.snapshot, saved.progress);
+          setState({ syncError: null, snapshot: reconciled });
+          persistUserSnapshot(userId, reconciled);
+        }
+      } catch (err) {
+        if (gen !== sessionGeneration || activeUserId !== userId) return;
+        if (pendingQueue && isRetryableError(err)) {
+          await enqueueForUser(mutation, gen);
+          return;
+        }
+        if (itemMutationVersion.get(key) === itemVer) {
+          const rolledBack: HistorySnapshot = {
+            progress: restoreProgressRow(state.snapshot, input.kind, input.itemKey, prevProgress),
+            logs: prevProgress
+              ? state.snapshot.logs
+              : restoreLogRow(state.snapshot, input.kind, input.itemKey, readDate, prevLog),
+          };
+          setState({ syncError: "complete_failed", snapshot: rolledBack });
+          persistUserSnapshot(userId, rolledBack);
+        }
+      }
+    });
   };
 
   const deleteLog = async (id: string): Promise<void> => {
+    mutationEpoch += 1;
     const removed = state.snapshot.logs.find((l) => l.id === id);
     const removedIndex = state.snapshot.logs.findIndex((l) => l.id === id);
     const next = removeLogFromSnapshot(state.snapshot, id);
@@ -1063,6 +1132,7 @@ export function createHistoryEngine(deps: HistoryEngineDeps): HistoryEngine {
   };
 
   const clearAll = async (): Promise<void> => {
+    mutationEpoch += 1;
     const prev = state.snapshot;
     setState({ snapshot: EMPTY_HISTORY });
 

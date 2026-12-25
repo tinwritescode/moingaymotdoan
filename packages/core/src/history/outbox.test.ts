@@ -986,4 +986,112 @@ describe("createHistoryEngine offline outbox (pendingQueue)", () => {
     expect(engine.getState().syncError).toBe("visit_failed");
     expect(engine.getState().pendingCount).toBe(0);
   });
+
+  it("does not overwrite a direct mutation or userCache with a stale in-flight refresh response", async () => {
+    const now = new Date(2026, 10, 25, 10, 0);
+    const local = createMemoryLocalHistoryStore();
+    const pendingQueue = createMemoryPendingHistoryQueue();
+    const userCache = createMemoryUserHistoryCache();
+    const repo = createMemoryHistoryRepository();
+    const baseRemote = createMemoryRemoteHistoryAdapter(repo, () => "user_1");
+
+    let holdNextFetch = false;
+    let releaseStaleFetch!: () => void;
+    let markFetchStarted!: () => void;
+    const fetchStarted = new Promise<void>((resolve) => {
+      markFetchStarted = resolve;
+    });
+
+    const remote: RemoteHistoryAdapter = {
+      ...baseRemote,
+      fetchHistory: async () => {
+        if (!holdNextFetch) return baseRemote.fetchHistory();
+        holdNextFetch = false;
+        const staleSnapshot = await baseRemote.fetchHistory();
+        markFetchStarted();
+        await new Promise<void>((resolve) => {
+          releaseStaleFetch = resolve;
+        });
+        return staleSnapshot;
+      },
+    };
+
+    const engine = createHistoryEngine({ local, remote, pendingQueue, userCache, now: () => now });
+    engine.hydrateLocal();
+    await engine.activateUser("user_1");
+
+    // Start a refresh whose fetchHistory snapshot is still empty.
+    holdNextFetch = true;
+    const refreshPromise = engine.refresh();
+    await fetchStarted;
+
+    // While refresh is in flight, the reader opens Genesis 1 and marks it completed.
+    await engine.recordVisit(GENESIS_1);
+    await engine.toggleCompleted({ ...GENESIS_1, completed: true });
+
+    // Now the stale empty refresh response resolves.
+    releaseStaleFetch();
+    await refreshPromise;
+
+    expect(engine.getState().syncing).toBe(false);
+    expect(engine.getState().syncError).toBeNull();
+    expect(engine.getState().snapshot.progress.find((p) => p.itemKey === "sang-the-ky/1")).toMatchObject({
+      completed: true,
+    });
+    expect(userCache.read("user_1")?.progress.find((p) => p.itemKey === "sang-the-ky/1")).toMatchObject({
+      completed: true,
+    });
+  });
+
+  it("serializes rapid same-key direct toggles so an older hung toggle cannot overwrite a newer toggle", async () => {
+    const now = new Date(2026, 10, 25, 10, 30);
+    const local = createMemoryLocalHistoryStore();
+    const pendingQueue = createMemoryPendingHistoryQueue();
+    const repo = createMemoryHistoryRepository();
+    const baseRemote = createMemoryRemoteHistoryAdapter(repo, () => "user_1");
+
+    let holdFirstToggle = true;
+    let releaseFirstToggle!: () => void;
+    let markFirstToggleStarted!: () => void;
+    const firstToggleStarted = new Promise<void>((resolve) => {
+      markFirstToggleStarted = resolve;
+    });
+    const receivedOrder: boolean[] = [];
+
+    const remote: RemoteHistoryAdapter = {
+      ...baseRemote,
+      setCompleted: async (payload) => {
+        receivedOrder.push(payload.completed);
+        if (holdFirstToggle) {
+          holdFirstToggle = false;
+          markFirstToggleStarted();
+          await new Promise<void>((resolve) => {
+            releaseFirstToggle = resolve;
+          });
+        }
+        return baseRemote.setCompleted(payload);
+      },
+    };
+
+    const engine = createHistoryEngine({ local, remote, pendingQueue, now: () => now });
+    engine.hydrateLocal();
+    await engine.activateUser("user_1");
+    await engine.recordVisit(GENESIS_1);
+
+    const first = engine.toggleCompleted({ ...GENESIS_1, completed: true });
+    await firstToggleStarted;
+
+    // User immediately untoggles before the first request returns.
+    const second = engine.toggleCompleted({ ...GENESIS_1, completed: false });
+    expect(engine.getState().snapshot.progress.find((p) => p.itemKey === "sang-the-ky/1")?.completed).toBe(false);
+
+    releaseFirstToggle();
+    await Promise.all([first, second]);
+
+    expect(receivedOrder).toEqual([true, false]);
+    expect(engine.getState().snapshot.progress.find((p) => p.itemKey === "sang-the-ky/1")?.completed).toBe(false);
+    expect((await repo.fetchUserHistory("user_1")).progress.find((p) => p.itemKey === "sang-the-ky/1")?.completed).toBe(
+      false,
+    );
+  });
 });

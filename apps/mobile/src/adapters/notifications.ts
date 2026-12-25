@@ -308,8 +308,10 @@ export function subscribeToReminderResponses(onNavigate: (targetPath: string) =>
     ) => {
       if (!response) return;
       const id = response.notification.request.identifier;
-      if (handledIds.has(id)) return;
-      handledIds.add(id);
+      const date = response.notification.date ?? "";
+      const dedupKey = `${id}:${date}`;
+      if (handledIds.has(dedupKey)) return;
+      handledIds.add(dedupKey);
 
       const rawUrl = response.notification.request.content.data?.url;
       const target = typeof rawUrl === "string" && rawUrl.trim() ? rawUrl.trim() : "/(tabs)";

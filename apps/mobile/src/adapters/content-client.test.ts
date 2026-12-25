@@ -178,61 +178,70 @@ describe("offline-pack pure helpers", () => {
     await expect(fetchOfflinePackManifest("")).rejects.toThrow("not configured");
   });
 
-  it("swaps pack files atomically and rolls back .bak on failed verification or move", async () => {
-    const createFakeFile = (initialContent: string | null) => {
-      let content = initialContent;
-      const file: PackSwapFileLike & { content: () => string | null } = {
-        get exists() {
-          return content !== null;
-        },
-        content: () => content,
-        move(dest) {
-          const target = dest as typeof file & { _set?: (v: string | null) => void };
-          if (target._set) {
-            target._set(content);
-          }
-          content = null;
-        },
-        delete() {
-          content = null;
-        },
-      };
-      (file as typeof file & { _set: (v: string | null) => void })._set = (v) => {
-        content = v;
-      };
-      return file;
-    };
+  it("swaps pack files atomically and rolls back .bak even when File.move() mutates source.uri in place", async () => {
+    class FakeExpoFile implements PackSwapFileLike {
+      uri: string;
+      private readonly fs: Map<string, string>;
+
+      constructor(fs: Map<string, string>, uri: string) {
+        this.fs = fs;
+        this.uri = uri;
+      }
+
+      get exists(): boolean {
+        return this.fs.has(this.uri);
+      }
+
+      move(dest: PackSwapFileLike): void {
+        const target = dest as FakeExpoFile;
+        const data = this.fs.get(this.uri);
+        if (data === undefined) {
+          throw new Error(`Missing source file: ${this.uri}`);
+        }
+        this.fs.delete(this.uri);
+        this.fs.set(target.uri, data);
+        // Mirror Expo FileSystem's File.move() in-place `.uri` mutation!
+        this.uri = target.uri;
+      }
+
+      delete(): void {
+        this.fs.delete(this.uri);
+      }
+    }
 
     // Happy path: replaces v1 with v2 and removes backup.
-    const tmpOk = createFakeFile("v2-db");
-    const destOk = createFakeFile("v1-db");
-    const bakOk = createFakeFile(null);
+    const fsOk = new Map<string, string>([
+      ["pack.db.tmp", "v2-db"],
+      ["pack.db", "v1-db"],
+    ]);
     await swapPackFilesAtomically({
-      tmpFile: tmpOk,
-      destFile: destOk,
-      bakFile: bakOk,
-      verifyInstalled: async () => true,
+      getTmpFile: () => new FakeExpoFile(fsOk, "pack.db.tmp"),
+      getDestFile: () => new FakeExpoFile(fsOk, "pack.db"),
+      getBakFile: () => new FakeExpoFile(fsOk, "pack.db.bak"),
+      verifyInstalled: async () => fsOk.get("pack.db") === "v2-db",
     });
-    expect(destOk.content()).toBe("v2-db");
-    expect(bakOk.exists).toBe(false);
+    expect(fsOk.get("pack.db")).toBe("v2-db");
+    expect(fsOk.has("pack.db.bak")).toBe(false);
+    expect(fsOk.has("pack.db.tmp")).toBe(false);
 
-    // Verification failure: rolls back v1 cleanly from .bak.
-    const tmpBad = createFakeFile("corrupt-v2");
-    const destBad = createFakeFile("v1-db");
-    const bakBad = createFakeFile(null);
+    // Verification failure: rolls back v1 cleanly from .bak to pack.db.
+    const fsBad = new Map<string, string>([
+      ["pack.db.tmp", "corrupt-v2"],
+      ["pack.db", "v1-db"],
+    ]);
     const beforeRollback = vi.fn(async () => {});
     await expect(
       swapPackFilesAtomically({
-        tmpFile: tmpBad,
-        destFile: destBad,
-        bakFile: bakBad,
+        getTmpFile: () => new FakeExpoFile(fsBad, "pack.db.tmp"),
+        getDestFile: () => new FakeExpoFile(fsBad, "pack.db"),
+        getBakFile: () => new FakeExpoFile(fsBad, "pack.db.bak"),
         beforeRollback,
         verifyInstalled: async () => false,
       }),
     ).rejects.toThrow("failed verification");
     expect(beforeRollback).toHaveBeenCalledTimes(1);
-    expect(destBad.content()).toBe("v1-db");
-    expect(bakBad.exists).toBe(false);
+    expect(fsBad.get("pack.db")).toBe("v1-db");
+    expect(fsBad.has("pack.db.bak")).toBe(false);
   });
 
   it("parses valid manifest.json and resolves relative .db URLs", () => {

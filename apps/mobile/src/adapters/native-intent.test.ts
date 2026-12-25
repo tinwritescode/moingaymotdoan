@@ -40,6 +40,12 @@ describe("redirectSystemPath (Universal Links / App Links web-to-mobile translat
     expect(
       redirectSystemPath({ path: "moingaymotdoan://auth/callback?code=abc&state=xyz" }),
     ).toBe("/auth/callback?code=abc&state=xyz");
+    expect(redirectSystemPath({ path: "moingaymotdoan:///settings" })).toBe("/settings");
+    expect(redirectSystemPath({ path: "moingaymotdoan:///tuy-chinh" })).toBe("/settings");
+    expect(redirectSystemPath({ path: "moingaymotdoan:///thi-thien/23" })).toBe(
+      "/chapter/thi-thien/23",
+    );
+    expect(redirectSystemPath({ path: "///settings" })).toBe("/settings");
     expect(redirectSystemPath({ path: "/chapter/giang/3" })).toBe("/chapter/giang/3");
     expect(redirectSystemPath({ path: "/mood/vui-mung" })).toBe("/mood/vui-mung");
     expect(redirectSystemPath({ path: "/(tabs)/worship" })).toBe("/(tabs)/worship");

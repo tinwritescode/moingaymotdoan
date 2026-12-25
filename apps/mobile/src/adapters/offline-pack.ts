@@ -92,33 +92,40 @@ export type PackSwapFileLike = {
  * Safely replaces an installed pack file with a verified downloaded `.tmp` file:
  * backs up any existing pack to `.bak`, moves `.tmp` into place, runs `verifyInstalled`,
  * and restores `.bak` if either the move or verification fails.
+ *
+ * Uses factory getters so every operation instantiates a fresh `File` handle at the intended path
+ * (Expo's `File.move()` mutates the source `File` object's `.uri` in place).
  */
 export async function swapPackFilesAtomically(args: {
-  tmpFile: PackSwapFileLike;
-  destFile: PackSwapFileLike;
-  bakFile: PackSwapFileLike;
+  getTmpFile: () => PackSwapFileLike;
+  getDestFile: () => PackSwapFileLike;
+  getBakFile: () => PackSwapFileLike;
   beforeRollback?: () => Promise<void>;
   verifyInstalled: () => Promise<boolean>;
 }): Promise<void> {
-  const { tmpFile, destFile, bakFile, beforeRollback, verifyInstalled } = args;
-  if (bakFile.exists) {
-    bakFile.delete();
+  const { getTmpFile, getDestFile, getBakFile, beforeRollback, verifyInstalled } = args;
+
+  const staleInitialBak = getBakFile();
+  if (staleInitialBak.exists) {
+    staleInitialBak.delete();
   }
 
-  const hadExisting = destFile.exists;
+  const existingDest = getDestFile();
+  const hadExisting = existingDest.exists;
   if (hadExisting) {
-    await destFile.move(bakFile);
+    await existingDest.move(getBakFile());
   }
 
   try {
-    await tmpFile.move(destFile);
+    await getTmpFile().move(getDestFile());
     const verified = await verifyInstalled();
     if (!verified) {
       throw new Error("Installed offline pack failed verification");
     }
-    if (bakFile.exists) {
+    const backupAfterSuccess = getBakFile();
+    if (backupAfterSuccess.exists) {
       try {
-        bakFile.delete();
+        backupAfterSuccess.delete();
       } catch {
         // Non-fatal stale backup cleanup failure.
       }
@@ -127,15 +134,17 @@ export async function swapPackFilesAtomically(args: {
     if (beforeRollback) {
       await beforeRollback().catch(() => {});
     }
-    if (destFile.exists) {
+    const failedDest = getDestFile();
+    if (failedDest.exists) {
       try {
-        destFile.delete();
+        failedDest.delete();
       } catch {
         // ignore
       }
     }
-    if (hadExisting && bakFile.exists) {
-      await bakFile.move(destFile);
+    const backup = getBakFile();
+    if (hadExisting && backup.exists) {
+      await backup.move(getDestFile());
     }
     throw err;
   }
@@ -357,14 +366,12 @@ export async function downloadOfflinePack(
     }
 
     await closePackHandle(locale);
-    const destFile = getPackFile(locale);
-    const bakFile = new File(dir, `${packFileName(locale)}.bak`);
 
     let verifiedStatus: OfflinePackStatus | null = null;
     await swapPackFilesAtomically({
-      tmpFile,
-      destFile,
-      bakFile,
+      getTmpFile: () => new File(dir, `${packFileName(locale)}.tmp`),
+      getDestFile: () => getPackFile(locale),
+      getBakFile: () => new File(dir, `${packFileName(locale)}.bak`),
       beforeRollback: () => closePackHandle(locale),
       verifyInstalled: async () => {
         const status = await getOfflinePackStatus(locale);

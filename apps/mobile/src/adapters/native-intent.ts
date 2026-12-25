@@ -13,16 +13,20 @@ function extractPathAndQuery(rawPath: string): { pathname: string; search: strin
   const trimmed = rawPath.trim();
   if (!trimmed) return { pathname: "/", search: "" };
 
-  // Handle full universal links (https://moingaymotdoan.xyz/...) and custom scheme URLs (moingaymotdoan://...)
+  // Handle full universal links (https://moingaymotdoan.xyz/...) and custom scheme URLs (moingaymotdoan://... or moingaymotdoan:///...)
   if (/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//u.test(trimmed)) {
     try {
       const parsed = new URL(trimmed);
-      // For custom scheme URLs like `moingaymotdoan://auth/callback?code=1`, `host` holds the first segment.
+      // For custom scheme URLs like `moingaymotdoan://auth/callback?code=1`, `host` holds the first segment;
+      // for triple-slash URLs like `moingaymotdoan:///settings`, `host` is empty and `pathname` holds `/settings`.
       const isHttp = parsed.protocol === "http:" || parsed.protocol === "https:";
-      const combinedPath = isHttp
+      const rawCombined = isHttp
         ? parsed.pathname
-        : `/${parsed.host}${parsed.pathname === "/" ? "" : parsed.pathname}`;
-      return { pathname: combinedPath || "/", search: parsed.search };
+        : parsed.host
+          ? `/${parsed.host}${parsed.pathname === "/" ? "" : parsed.pathname}`
+          : parsed.pathname || "/";
+      const combinedPath = rawCombined.replace(/^\/+/u, "/") || "/";
+      return { pathname: combinedPath, search: parsed.search };
     } catch {
       return { pathname: "/", search: "" };
     }
@@ -32,14 +36,15 @@ function extractPathAndQuery(rawPath: string): { pathname: string; search: strin
   const withoutHash = hashIdx >= 0 ? trimmed.slice(0, hashIdx) : trimmed;
   const queryIdx = withoutHash.indexOf("?");
   if (queryIdx >= 0) {
-    const p = withoutHash.slice(0, queryIdx);
+    const p = withoutHash.slice(0, queryIdx).replace(/^\/+/u, "/");
     return {
       pathname: p.startsWith("/") ? p : `/${p}`,
       search: withoutHash.slice(queryIdx),
     };
   }
+  const normalizedPath = withoutHash.replace(/^\/+/u, "/");
   return {
-    pathname: withoutHash.startsWith("/") ? withoutHash : `/${withoutHash}`,
+    pathname: normalizedPath.startsWith("/") ? normalizedPath : `/${normalizedPath}`,
     search: "",
   };
 }
