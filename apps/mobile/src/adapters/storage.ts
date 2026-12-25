@@ -117,7 +117,7 @@ export class CachedAsyncStorageStore {
   /** Awaits all background AsyncStorage writes queued so far (primarily for tests). */
   async flush(): Promise<void> {
     while (this.pendingWrites.size > 0) {
-      await Promise.all([...this.pendingWrites]);
+      await Promise.all(this.pendingWrites);
     }
   }
 
